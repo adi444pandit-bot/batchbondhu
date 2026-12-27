@@ -569,6 +569,8 @@ try {
     sendPasswordResetEmail(auth, v('em')).then(() => sayErr('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে'), e => sayErr('সমস্যা: ' + e.message));
   };
 
+    const unpack = x => typeof x === 'string' ? JSON.parse(x) : (x || []);
+
   window.syncToCloud = async () => {
     const user = auth.currentUser;
     if (!user || !ready) return;
@@ -576,10 +578,11 @@ try {
       await setDoc(doc(db, 'coachings', user.uid), {
         coachingName: el('coaching-title').textContent,
         notice: window.NOTICE || '',
-        students: window.S || [],
-        teachers: window.TEACHERS || []
+        students: JSON.stringify(window.S || []),
+        teachers: JSON.stringify(window.TEACHERS || [])
       }, { merge: true });
-    } catch (e) { say('সেভ হতে সমস্যা হয়েছে'); }
+      say('');
+    } catch (e) { say('সেভ হতে সমস্যা হয়েছে: ' + e.message); }
   };
 
   onAuthStateChanged(auth, async (user) => {
@@ -597,13 +600,14 @@ try {
       const snap = await getDoc(ref);
       let data = snap.data();
       if (!snap.exists()) {
-        data = { coachingName: user.displayName || 'ব্যাচবন্ধু', notice: WELCOME, students: [], teachers: window.TEACHERS || [] };
+        data = { coachingName: user.displayName || 'ব্যাচবন্ধু', notice: WELCOME, students: '[]', teachers: JSON.stringify(window.TEACHERS || []) };
         await setDoc(ref, data);
       }
       el('coaching-title').textContent = data.coachingName || 'ব্যাচবন্ধু';
       window.NOTICE = data.notice || '';
-      window.S = data.students || [];
-      if (data.teachers && data.teachers.length) window.TEACHERS = data.teachers;
+      window.S = unpack(data.students);
+      const t = unpack(data.teachers);
+      if (t.length) window.TEACHERS = t;
       ready = true;
       screen('app');
       window.draw(); window.pub(); window.att(); window.list2();
@@ -618,4 +622,3 @@ try {
 </script>
 </body>
 </html>
-    
