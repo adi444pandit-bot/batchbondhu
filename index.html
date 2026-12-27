@@ -478,14 +478,15 @@ window.draw(); window.pub(); window.att(); window.list2();
 const sayErr = t => document.getElementById('auth-err').textContent = t;
 const v = id => document.getElementById(id).value.trim();
 
-const CDN = ['https:', '', 'gstatic.com', 'firebasejs', '10.12.2', ''].join('/');
+const CDN = 'https://' + ['www', 'gstatic', 'com'].join('.') + '/firebasejs/10.12.2/';
+  
 
 try {
   const { initializeApp } = await import(CDN + 'firebase-app.js');
   const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(CDN + 'firebase-auth.js');
   const { getFirestore, doc, getDoc, setDoc } = await import(CDN + 'firebase-firestore.js');
-
-  const firebaseConfig = {
+authDomain: ['batchbondhu', 'firebaseapp', 'com'].join('.'),
+  
     apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
     authDomain: "firebaseapp.com",
     projectId: "batchbondhu",
