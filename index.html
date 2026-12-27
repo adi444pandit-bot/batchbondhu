@@ -111,19 +111,24 @@ main>details>summary{justify-content:center;color:var(--primary);font-weight:700
 .due{color:var(--red);background:var(--red-soft)}
 .ok{color:var(--green);background:var(--green-soft)}
 
-/* ইনপুট বক্স (একদম স্পষ্ট লেখা) */
+/* ইনপুট বক্স (Autofill সহ একদম স্পষ্ট লেখা) */
 input,textarea,select{
   width:100%;
   padding:12px 14px;
   margin-top:10px;
-  font:500 0.96rem 'Hind Siliguri',sans-serif;
+  font:600 0.96rem 'Hind Siliguri',sans-serif;
   background:var(--input-bg) !important;
   color:var(--ink) !important;
+  -webkit-text-fill-color:var(--ink) !important;
   border:1.5px solid var(--line);
   border-radius:14px;
   outline:none;
 }
-input::placeholder,textarea::placeholder{color:var(--muted) !important;opacity:1}
+input::placeholder,textarea::placeholder{
+  color:var(--muted) !important;
+  -webkit-text-fill-color:var(--muted) !important;
+  opacity:1;
+}
 input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 
 button,.wa{
@@ -214,10 +219,15 @@ body.adm [data-p].on[data-adm]{display:block!important}
 .auth-card input{
   background:#f1f5f9 !important;
   color:#0f172a !important;
-  border:1.5px solid #cbd5e1 !important;
-  font-weight:600;
+  -webkit-text-fill-color:#0f172a !important;
+  border:1.5px solid #94a3b8 !important;
+  font-weight:700 !important;
+  box-shadow:inset 0 0 0 1000px #f1f5f9 !important;
 }
-.auth-card input::placeholder{color:#64748b !important}
+.auth-card input::placeholder{
+  color:#64748b !important;
+  -webkit-text-fill-color:#64748b !important;
+}
 #btn-logout{
   position:absolute;top:22px;right:20px;z-index:20;
   padding:6px 14px;width:auto;margin:0;
@@ -469,111 +479,106 @@ window.draw(); window.pub(); window.att(); window.list2();
 
 <!-- Firebase লগইন ও ক্লাউড ডাটাবেস -->
 <script type="module">
+import { initializeApp } from 'https://gstatic.com';
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } from 'https://gstatic.com';
+import { getFirestore, doc, getDoc, setDoc } from 'https://gstatic.com';
+
 const sayErr = t => document.getElementById('auth-err').textContent = t;
 const v = id => document.getElementById(id).value.trim();
 
-try {
-  const CDN = 'https://' + 'gstatic.com' + '/firebasejs/10.12.2/';
-  const { initializeApp } = await import(CDN + 'firebase-app.js');
-  const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(CDN + 'firebase-auth.js');
-  const { getFirestore, doc, getDoc, setDoc } = await import(CDN + 'firebase-firestore.js');
+const firebaseConfig = {
+  apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
+  authDomain: "firebaseapp.com",
+  projectId: "batchbondhu",
+  storageBucket: "batchbondhu.firebasestorage.app",
+  messagingSenderId: "1092897005335",
+  appId: "1:1092897005335:web:d790fa5277c7e2a9dae152",
+  measurementId: "G-FGS75LMZHE"
+};
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
-    authDomain: "batchbondhu." + "firebaseapp.com",
-    projectId: "batchbondhu",
-    storageBucket: "batchbondhu.firebasestorage.app",
-    messagingSenderId: "1092897005335",
-    appId: "1:1092897005335:web:d790fa5277c7e2a9dae152",
-    measurementId: "G-FGS75LMZHE"
-  };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+document.getElementById('btn-in').onclick = () => {
+  if (!v('em') || !v('pw')) return sayErr('ইমেইল এবং পাসওয়ার্ড দিন');
+  sayErr('লগইন হচ্ছে...');
+  signInWithEmailAndPassword(auth, v('em'), v('pw')).catch(() => sayErr('ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!'));
+};
 
-  document.getElementById('btn-in').onclick = () => {
-    if (!v('em') || !v('pw')) return sayErr('ইমেইল এবং পাসওয়ার্ড দিন');
-    sayErr('লগইন হচ্ছে...');
-    signInWithEmailAndPassword(auth, v('em'), v('pw')).catch(() => sayErr('ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!'));
-  };
+document.getElementById('btn-up').onclick = async () => {
+  if (!v('cn') || !v('em') || v('pw').length < 8) return sayErr('কোচিংয়ের নাম, ইমেইল এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন');
+  sayErr('নতুন অ্যাকাউন্ট তৈরি হচ্ছে...');
+  try {
+    const c = await createUserWithEmailAndPassword(auth, v('em'), v('pw'));
+    await updateProfile(c.user, { displayName: v('cn') });
+    await setDoc(doc(db, 'coachings', c.user.uid), {
+      coachingName: v('cn'),
+      notice: 'সবাইকে কোচিংয়ে স্বাগতম! নিয়মিত ক্লাসে উপস্থিত থাকুন।',
+      students: [],
+      teachers: window.TEACHERS || []
+    });
+    location.reload();
+  } catch (e) {
+    sayErr('সমস্যা হয়েছে: ' + e.message);
+  }
+};
 
-  document.getElementById('btn-up').onclick = async () => {
-    if (!v('cn') || !v('em') || v('pw').length < 8) return sayErr('কোচিংয়ের নাম, ইমেইল এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন');
-    sayErr('নতুন অ্যাকাউন্ট তৈরি হচ্ছে...');
+document.getElementById('btn-rs').onclick = () => {
+  if (!v('em')) return sayErr('আগে ইমেইল লিখুন');
+  sendPasswordResetEmail(auth, v('em')).then(() => sayErr('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে'), e => sayErr('সমস্যা: ' + e.message));
+};
+
+document.getElementById('btn-logout').onclick = () => signOut(auth);
+
+window.syncToCloud = async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+  try {
+    await setDoc(doc(db, 'coachings', user.uid), {
+      coachingName: user.displayName || 'ব্যাচবন্ধু',
+      notice: window.NOTICE || '',
+      students: window.S || [],
+      teachers: window.TEACHERS || []
+    }, { merge: true });
+  } catch (e) {
+    console.error('Cloud save error:', e);
+  }
+};
+
+onAuthStateChanged(auth, async (u) => {
+  const authBox = document.getElementById('auth-box');
+  const appMain = document.getElementById('app-main');
+  const appNav = document.getElementById('nav');
+
+  if (u) {
+    authBox.style.display = 'none';
+    appMain.style.display = 'block';
+    appNav.style.display = 'flex';
+    if (u.displayName) {
+      document.getElementById('coaching-title').textContent = u.displayName;
+    }
     try {
-      const c = await createUserWithEmailAndPassword(auth, v('em'), v('pw'));
-      await updateProfile(c.user, { displayName: v('cn') });
-      await setDoc(doc(db, 'coachings', c.user.uid), {
-        coachingName: v('cn'),
-        notice: 'সবাইকে কোচিংয়ে স্বাগতম! নিয়মিত ক্লাসে উপস্থিত থাকুন।',
-        students: [],
-        teachers: window.TEACHERS || []
-      });
-      location.reload();
-    } catch (e) {
-      sayErr('সমস্যা হয়েছে: ' + e.message);
-    }
-  };
-
-  document.getElementById('btn-rs').onclick = () => {
-    if (!v('em')) return sayErr('আগে ইমেইল লিখুন');
-    sendPasswordResetEmail(auth, v('em')).then(() => sayErr('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে'), e => sayErr('সমস্যা: ' + e.message));
-  };
-
-  document.getElementById('btn-logout').onclick = () => signOut(auth);
-
-  window.syncToCloud = async () => {
-    const user = auth.currentUser;
-    if (!user) return;
-    try {
-      await setDoc(doc(db, 'coachings', user.uid), {
-        coachingName: user.displayName || 'ব্যাচবন্ধু',
-        notice: window.NOTICE || '',
-        students: window.S || [],
-        teachers: window.TEACHERS || []
-      }, { merge: true });
-    } catch (e) {
-      console.error('Cloud save error:', e);
-    }
-  };
-
-  onAuthStateChanged(auth, async (u) => {
-    const authBox = document.getElementById('auth-box');
-    const appMain = document.getElementById('app-main');
-    const appNav = document.getElementById('nav');
-
-    if (u) {
-      authBox.style.display = 'none';
-      appMain.style.display = 'block';
-      appNav.style.display = 'flex';
-      if (u.displayName) {
-        document.getElementById('coaching-title').textContent = u.displayName;
+      const snap = await getDoc(doc(db, 'coachings', u.uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        window.S = data.students || [];
+        if (data.teachers) window.TEACHERS = data.teachers;
+        if (data.notice) window.NOTICE = data.notice;
+      } else {
+        window.S = [];
+        await window.syncToCloud();
       }
-      try {
-        const snap = await getDoc(doc(db, 'coachings', u.uid));
-        if (snap.exists()) {
-          const data = snap.data();
-          window.S = data.students || [];
-          if (data.teachers) window.TEACHERS = data.teachers;
-          if (data.notice) window.NOTICE = data.notice;
-        } else {
-          window.S = [];
-          await window.syncToCloud();
-        }
-        window.draw(); window.att(); window.pub(); window.list2();
-      } catch (e) {
-        console.error('Data load error:', e);
-      }
-    } else {
-      authBox.style.display = 'flex';
-      appMain.style.display = 'none';
-      appNav.style.display = 'none';
+      window.draw(); window.att(); window.pub(); window.list2();
+    } catch (e) {
+      console.error('Data load error:', e);
     }
-  });
-} catch (err) {
-  sayErr('সংযোগ সমস্যা: ' + err.message);
-}
+  } else {
+    authBox.style.display = 'flex';
+    appMain.style.display = 'none';
+    appNav.style.display = 'none';
+  }
+});
 </script>
 </body>
 </html>
