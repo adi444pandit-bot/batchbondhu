@@ -1,11 +1,11 @@
-const CDN = 'https://gstatic.com';
+const CDN = 'https://gstatic.com' + '/firebasejs/10.12.2/';
 const { initializeApp } = await import(CDN + 'firebase-app.js');
 const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(CDN + 'firebase-auth.js');
 const { getFirestore, doc, getDoc, setDoc } = await import(CDN + 'firebase-firestore.js');
 
 const firebaseConfig = {
   apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
-  authDomain: "batchbondhu.firebaseapp.com",
+  authDomain: "firebaseapp.com",
   projectId: "batchbondhu",
   storageBucket: "batchbondhu.firebasestorage.app",
   messagingSenderId: "1092897005335",
