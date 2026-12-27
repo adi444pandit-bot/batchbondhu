@@ -1,817 +1,170 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ব্যাচবন্ধু - কোচিং খাতা</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; color: #1e293b; min-height: 100vh; padding-bottom: 85px; }
-
-    .app-header {
-      background: linear-gradient(135deg, #059669 0%, #6d28d9 100%);
-      color: #ffffff;
-      padding: 18px 16px 22px;
-      border-bottom-left-radius: 20px;
-      border-bottom-right-radius: 20px;
-      box-shadow: 0 4px 14px rgba(109, 40, 217, 0.22);
-    }
-    .header-top {
-      max-width: 500px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: flex-start;
-    }
-    .tag-pill {
-      display: inline-block; background: rgba(255,255,255,0.2);
-      padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; margin-bottom: 6px;
-    }
-    .app-header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
-    .app-header p { font-size: 13px; opacity: 0.92; margin-top: 3px; }
-    .coaching-badge {
-      margin-top: 10px; font-size: 12px; background: rgba(0,0,0,0.18);
-      display: inline-block; padding: 4px 10px; border-radius: 8px;
-    }
-    .btn-logout {
-      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-
-    .container { max-width: 500px; margin: 14px auto; padding: 0 12px; }
-
-    .card {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-      margin-bottom: 14px;
-    }
-    .summary-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
-    }
-    .stat-card {
-      background: #ffffff; border-radius: 14px; padding: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-      border-left: 4px solid #6d28d9;
-    }
-    .stat-card.due { border-left-color: #dc2626; }
-    .stat-card.paid { border-left-color: #059669; }
-    .stat-card.clear { border-left-color: #2563eb; }
-    .stat-label { font-size: 12px; color: #64748b; font-weight: 600; }
-    .stat-value { font-size: 20px; font-weight: 800; margin-top: 4px; color: #0f172a; }
-    .stat-card.due .stat-value { color: #dc2626; }
-    .stat-card.paid .stat-value { color: #059669; }
-
-    .sec-head {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
-    }
-    .sec-head h3 { font-size: 16px; font-weight: 700; color: #0f172a; }
-
-    .action-bar {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
-    }
-    .btn-action {
-      padding: 11px 10px; border: none; border-radius: 12px; font-size: 13px;
-      font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .btn-add-st { background: linear-gradient(135deg, #059669, #6d28d9); color: #fff; }
-    .btn-bill-all { background: #ede9fe; color: #5b21b6; }
-
-    .item-box {
-      border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px;
-      margin-bottom: 10px; background: #f8fafc;
-    }
-    .item-box.due-box { background: #fef2f2; border-color: #fecaca; }
-    .item-box.top-box { background: #f0fdf4; border-color: #bbf7d0; }
-
-    .row-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .badge {
-      display: inline-block; background: #e0e7ff; color: #4338ca;
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-top: 3px;
-    }
-    .badge-due { background: #fee2e2; color: #b91c1c; }
-    .badge-ok { background: #d1fae5; color: #065f46; }
-    .meta-text { font-size: 12.5px; color: #475569; margin-top: 6px; line-height: 1.5; }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .btn-xs {
-      padding: 6px 10px; border: none; border-radius: 7px; font-size: 12px;
-      font-weight: 700; cursor: pointer;
-    }
-    .b-pay { background: #059669; color: #fff; }
-    .b-exam { background: #6d28d9; color: #fff; }
-    .b-wa { background: #16a34a; color: #fff; }
-    .b-edit { background: #e2e8f0; color: #1e293b; }
-    .b-del { background: #fee2e2; color: #dc2626; }
-
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab-btn {
-      flex: 1; padding: 10px; border: 1px solid #cbd5e1; background: #f8fafc;
-      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px;
-    }
-    .tab-btn.active { background: #6d28d9; color: #fff; border-color: #6d28d9; }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
-    input, select {
-      width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px;
-      font-size: 14px; outline: none; background: #fff;
-    }
-    input:focus, select:focus { border-color: #059669; }
-    .btn-primary {
-      width: 100%; padding: 12px; border: none; border-radius: 10px;
-      background: linear-gradient(135deg, #059669, #6d28d9);
-      color: #ffffff; font-size: 15px; font-weight: 700; cursor: pointer;
-    }
-    .btn-cancel {
-      width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px;
-      background: #f1f5f9; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px;
-    }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50;
-    }
-    .modal-card {
-      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px;
-      max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-
-    .fab-btn {
-      position: fixed; bottom: 18px; right: 18px;
-      background: linear-gradient(135deg, #059669, #6d28d9);
-      color: #fff; border: none; border-radius: 99px; padding: 14px 20px;
-      font-size: 14px; font-weight: 800; box-shadow: 0 6px 18px rgba(109, 40, 217, 0.35);
-      cursor: pointer; z-index: 40;
-    }
-
-    .msg { margin-top: 10px; font-size: 13px; text-align: center; font-weight: 600; }
-    .msg.error { color: #dc2626; }
-    .msg.success { color: #059669; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ব্যাচবন্ধু</title>
+<meta name="claude:search" content="A Bangla coaching center app. Record student fees and marks, see dues, browse the class routine and teacher list by group, and call or WhatsApp a teacher or guardian. Card layout with bottom tabs.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3fb;--card:#fff;--ink:#14213d;--blue:#1d4e9e;--red:#c0392b;--green:#147a4d;--line:#c5d3ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1628;--card:#18213a;--ink:#e8eefc;--blue:#3b73cf;--red:#ff8a7d;--green:#5fd19b;--line:#31406a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1628;--card:#18213a;--ink:#e8eefc;--blue:#3b73cf;--red:#ff8a7d;--green:#5fd19b;--line:#31406a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri',sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{margin:0;border-bottom:4px double var(--red)}
+.sum{display:flex;gap:24px;margin:12px 0}
+.sum b{display:block;font-size:1.6rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:12px}
+summary{cursor:pointer;font-weight:700}
+.due{float:right;color:var(--red)}
+.ok{float:right;color:var(--green)}
+input{width:100%;padding:10px;margin-top:8px;font:inherit;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px}
+button,.wa{display:block;width:100%;margin-top:10px;padding:11px;border:0;border-radius:6px;background:var(--blue);color:#fff;font:700 1rem 'Hind Siliguri',sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.wa{background:#12704a}
+.del{background:none;color:var(--red)}
+header{background:linear-gradient(135deg,#4a2fbd,#0f766e);color:#fff;border-radius:24px;padding:22px}
+h1{border:0;font-size:2.2rem;line-height:1.3}
+header p{margin:0 0 6px;opacity:.9}
+.sum{gap:10px;margin:16px 0 0}
+.sum div{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px}
+details{border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(30,40,90,.09)}
+summary{list-style:none;line-height:2}
+summary::-webkit-details-marker{display:none}
+.due,.ok{font-size:.85rem;padding:0 12px;border-radius:99px;background:rgba(192,57,43,.13)}
+.ok{background:rgba(20,122,77,.15)}
+input,button,.wa{border-radius:12px}
+#list details{border-left:6px solid #6d55d9}
+.tiles{display:flex;gap:10px;margin-top:12px}
+.tiles div,section{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(30,40,90,.09)}
+.tiles div{flex:1}
+.tiles b{display:block;font-size:1.4rem}
+section{margin-top:12px}
+h3{margin:8px 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+main>details>summary{text-align:center;color:var(--blue);font-size:1.1rem}
+main{padding-bottom:96px}
+[data-p]{display:none}[data-p].on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{margin:0;background:none;color:var(--ink);font-size:.85rem;padding:8px}
+nav button.on,.chips button.on{background:var(--blue);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.chips button{width:auto;white-space:nowrap;margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.card small{opacity:.75}
+.act{display:flex;gap:8px}.act a{flex:1;margin-top:8px}
+[data-adm]{display:none!important}body.adm [data-adm]:not([data-p]){display:block!important}body.adm div.tiles[data-adm],body.adm div.sum[data-adm]{display:flex!important}body.adm nav button[data-adm]{display:block!important}body.adm [data-p].on[data-adm]{display:block!important}
+nav button{flex:1;line-height:1.4}textarea,select{width:100%;padding:10px;margin-top:8px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.pa{display:flex;gap:8px}.pa button{background:none;border:1px solid var(--line);color:var(--ink)}.pa button.y{background:#12704a;color:#fff}.pa button.n{background:#c0392b;color:#fff}
+#msg{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);color:var(--red);text-align:center;z-index:6}
+</style>
 </head>
-<body>
-
-  <header class="app-header">
-    <div class="header-top">
-      <div>
-        <span class="tag-pill">কোচিং খাতা</span>
-        <h1>ব্যাচবন্ধু</h1>
-        <p>বেতন, বকেয়া আর রেজাল্ট, এক জায়গায়</p>
-        <div id="coaching-label" class="coaching-badge hidden"></div>
-      </div>
-      <button id="logout-btn" class="btn-logout hidden" type="button" onclick="handleLogout()">লগআউট</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Login / Signup Card -->
-    <section id="auth-section" class="card" style="margin-top: 10px;">
-      <div class="tabs">
-        <button id="tab-login" class="tab-btn active" type="button" onclick="switchTab(false)">লগইন করুন</button>
-        <button id="tab-signup" class="tab-btn" type="button" onclick="switchTab(true)">নতুন অ্যাকাউন্ট</button>
-      </div>
-
-      <div id="auth-box">
-        <div id="coaching-name-group" class="form-group hidden">
-          <label for="coaching-name">কোচিং সেন্টারের নাম</label>
-          <input type="text" id="coaching-name" placeholder="যেমন: অগ্নিবীণা কোচিং সেন্টার" />
-        </div>
-
-        <div class="form-group">
-          <label for="email">ইমেইল</label>
-          <input type="email" id="email" placeholder="example@gmail.com" />
-        </div>
-
-        <div class="form-group">
-          <label for="password">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
-          <input type="password" id="password" placeholder="******" />
-        </div>
-
-        <button type="button" id="submit-btn" class="btn-primary" onclick="handleAuth()">লগইন করুন</button>
-        <p id="auth-msg" class="msg"></p>
-      </div>
-    </section>
-
-    <!-- Dashboard & App Content -->
-    <div id="app-section" class="hidden">
-      <div class="summary-grid">
-        <div class="stat-card">
-          <div class="stat-label">শিক্ষার্থী</div>
-          <div id="stat-students" class="stat-value">0</div>
-        </div>
-        <div class="stat-card due">
-          <div class="stat-label">মোট বকেয়া</div>
-          <div id="stat-due" class="stat-value">৳0</div>
-        </div>
-        <div class="stat-card paid">
-          <div class="stat-label">💰 মোট জমা</div>
-          <div id="stat-paid" class="stat-value">৳0</div>
-        </div>
-        <div class="stat-card clear">
-          <div class="stat-label">✅ পরিশোধ করেছে</div>
-          <div id="stat-clear" class="stat-value">0</div>
-        </div>
-      </div>
-
-      <div class="action-bar">
-        <button class="btn-action btn-add-st" type="button" onclick="openStudentModal()">+ নতুন শিক্ষার্থী</button>
-        <button class="btn-action btn-bill-all" type="button" onclick="addMonthlyBillAll()">+ সবার মাসিক বিল যোগ</button>
-      </div>
-
-      <section class="card">
-        <div class="sec-head">
-          <h3>⏳ যাদের বেতন বাকি (<span id="due-count">0</span>)</h3>
-        </div>
-        <div id="due-list">
-          <p style="font-size: 13px; color: #64748b;">লোড হচ্ছে...</p>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="sec-head">
-          <h3>🏆 সেরা ফলাফল</h3>
-          <button class="btn-xs b-exam" type="button" onclick="openExamModal()">+ নম্বর যোগ</button>
-        </div>
-        <div id="top-results-list">
-          <p style="font-size: 13px; color: #64748b;">এখনো কোনো পরীক্ষার নম্বর যোগ হয়নি।</p>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="sec-head">
-          <h3>👨‍🎓 সব শিক্ষার্থী (<span id="all-count">0</span>)</h3>
-        </div>
-        <div class="form-group">
-          <input type="text" id="search-input" placeholder="নাম বা ব্যাচ লিখে খুঁজুন..." oninput="renderAll()" />
-        </div>
-        <div id="all-students-list">
-          <p style="font-size: 13px; color: #64748b;">লোড হচ্ছে...</p>
-        </div>
-      </section>
-
-      <button class="fab-btn" type="button" onclick="openStudentModal()">+ নতুন শিক্ষার্থী</button>
-    </div>
-  </main>
-
-  <!-- Modal 1: Add / Edit Student -->
-  <div id="student-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3 id="st-modal-title" style="font-size: 17px; color: #6d28d9; margin-bottom: 12px;">+ নতুন শিক্ষার্থী যোগ করুন</h3>
-      <form id="student-form" onsubmit="saveStudent(event)">
-        <input type="hidden" id="edit-st-id" />
-        <div class="form-group">
-          <label>শিক্ষার্থীর নাম *</label>
-          <input type="text" id="st-name" placeholder="যেমন: তানভীর আহমেদ" required />
-        </div>
-        <div class="form-group">
-          <label>ব্যাচ *</label>
-          <input type="text" id="st-batch" placeholder="যেমন: Class 10 - সকাল ৮টা" required />
-        </div>
-        <div class="form-group">
-          <label>অভিভাবকের WhatsApp / মোবাইল নম্বর *</label>
-          <input type="tel" id="st-phone" placeholder="017XXXXXXXX" required />
-        </div>
-        <div class="form-group">
-          <label>মাসিক বেতন (টাকা) *</label>
-          <input type="number" id="st-fee" placeholder="1000" min="0" required />
-        </div>
-        <div class="form-group">
-          <label>মোট বিল (টাকা) *</label>
-          <input type="number" id="st-billed" placeholder="1000" min="0" required />
-        </div>
-        <div class="form-group">
-          <label>মোট জমা (টাকা) *</label>
-          <input type="number" id="st-paid" placeholder="0" min="0" required />
-        </div>
-        <button type="submit" class="btn-primary">সংরক্ষণ করুন</button>
-        <button type="button" class="btn-cancel" onclick="closeModal('student-modal')">বাতিল</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal 2: Fee Collection -->
-  <div id="pay-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3 style="font-size: 17px; color: #059669; margin-bottom: 6px;">💰 বেতন জমা নিন</h3>
-      <p id="pay-st-info" style="font-size: 13px; color: #475569; margin-bottom: 12px;"></p>
-      <form onsubmit="submitPayment(event)">
-        <input type="hidden" id="pay-st-id" />
-        <div class="form-group">
-          <label>জমার পরিমাণ (টাকা) *</label>
-          <input type="number" id="pay-amount" min="1" required />
-        </div>
-        <div class="form-group">
-          <label>মাস / মন্তব্য</label>
-          <input type="text" id="pay-note" placeholder="যেমন: ডিসেম্বর মাসের বেতন" />
-        </div>
-        <button type="submit" class="btn-primary">বেতন জমা নিশ্চিত করুন</button>
-        <button type="button" class="btn-cancel" onclick="closeModal('pay-modal')">বাতিল</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal 3: Exam Marks -->
-  <div id="exam-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3 style="font-size: 17px; color: #6d28d9; margin-bottom: 12px;">📝 পরীক্ষার নম্বর যোগ করুন</h3>
-      <form onsubmit="submitExam(event)">
-        <div class="form-group">
-          <label>শিক্ষার্থী নির্বাচন করুন *</label>
-          <select id="exam-st-id" required></select>
-        </div>
-        <div class="form-group">
-          <label>বিষয় *</label>
-          <input type="text" id="exam-subject" placeholder="যেমন: গণিত / ইংরেজি" required />
-        </div>
-        <div class="form-group">
-          <label>পেয়েছে (প্রাপ্ত নম্বর) *</label>
-          <input type="number" id="exam-obtained" placeholder="85" min="0" step="0.5" required />
-        </div>
-        <div class="form-group">
-          <label>পূর্ণমান (মোট নম্বর) *</label>
-          <input type="number" id="exam-total" placeholder="100" min="1" step="0.5" required />
-        </div>
-        <button type="submit" class="btn-primary">নম্বর সেভ করুন</button>
-        <button type="button" class="btn-cancel" onclick="closeModal('exam-modal')">বাতিল</button>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    var isSignup = false;
-    function switchTab(signupMode) {
-      isSignup = signupMode;
-      document.getElementById("tab-login").classList.toggle("active", !isSignup);
-      document.getElementById("tab-signup").classList.toggle("active", isSignup);
-      document.getElementById("coaching-name-group").classList.toggle("hidden", !isSignup);
-      document.getElementById("submit-btn").textContent = isSignup ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন";
-      document.getElementById("auth-msg").textContent = "";
-    }
-  </script>
-
-  <script>
-    var auth = null;
-    var db = null;
-    var currentUser = null;
-    var coachingTitle = "ব্যাচবন্ধু কোচিং";
-    var students = [];
-    var exams = [];
-    var unsubStudents = null;
-    var unsubExams = null;
-
-    function loadScript(src) {
-      return new Promise(function(resolve, reject) {
-        var s = document.createElement("script");
-        s.src = src;
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    (async function initFirebase() {
-      var msg = document.getElementById("auth-msg");
-      try {
-        var p1 = "https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-app-compat.js";
-        var p2 = "https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-auth-compat.js";
-        var p3 = "https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-firestore-compat.js";
-        await loadScript(p1);
-        await loadScript(p2);
-        await loadScript(p3);
-
-        var firebaseConfig = {
-          apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
-          authDomain: "batchbondhu" + ".firebaseapp.com",
-          projectId: "batchbondhu",
-          storageBucket: "batchbondhu" + ".firebasestorage.app",
-          messagingSenderId: "1092897005335",
-          appId: "1:1092897005335:web:d790fa5277c7e2a9dae152",
-          measurementId: "G-FGS75LMZHE"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        auth = firebase.auth();
-        db = firebase.firestore();
-
-        auth.onAuthStateChanged(function(user) {
-          currentUser = user;
-          if (user) {
-            document.getElementById("auth-section").classList.add("hidden");
-            document.getElementById("app-section").classList.remove("hidden");
-            document.getElementById("logout-btn").classList.remove("hidden");
-
-            db.collection("coachings").doc(user.uid).get().then(function(snap) {
-              var badge = document.getElementById("coaching-label");
-              if (snap.exists && snap.data().coachingName) {
-                coachingTitle = snap.data().coachingName;
-                badge.textContent = coachingTitle;
-              } else {
-                badge.textContent = user.email;
-              }
-              badge.classList.remove("hidden");
-            });
-
-            startListeners(user.uid);
-          } else {
-            document.getElementById("auth-section").classList.remove("hidden");
-            document.getElementById("app-section").classList.add("hidden");
-            document.getElementById("logout-btn").classList.add("hidden");
-            document.getElementById("coaching-label").classList.add("hidden");
-            if (unsubStudents) unsubStudents();
-            if (unsubExams) unsubExams();
-          }
-        });
-      } catch (e) {
-        msg.className = "msg error";
-        msg.textContent = "Firebase লোড হয়নি। ইন্টারনেট সংযোগ চেক করুন।";
-      }
-    })();
-
-    function handleAuth() {
-      var msg = document.getElementById("auth-msg");
-      if (!auth) {
-        msg.className = "msg error";
-        msg.textContent = "Firebase লোড হচ্ছে, ২ সেকেন্ড পর আবার চাপুন।";
-        return;
-      }
-
-      var email = document.getElementById("email").value.trim();
-      var password = document.getElementById("password").value;
-      var coachingName = document.getElementById("coaching-name").value.trim();
-
-      if (isSignup && !coachingName) {
-        msg.className = "msg error";
-        msg.textContent = "অনুগ্রহ করে কোচিং সেন্টারের নাম লিখুন।";
-        return;
-      }
-      if (!email) {
-        msg.className = "msg error";
-        msg.textContent = "অনুগ্রহ করে ইমেইল লিখুন।";
-        return;
-      }
-      if (!password || password.length < 6) {
-        msg.className = "msg error";
-        msg.textContent = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
-        return;
-      }
-
-      msg.className = "msg";
-      msg.textContent = "অপেক্ষা করুন...";
-
-      if (isSignup) {
-        auth.createUserWithEmailAndPassword(email, password)
-          .then(function(cred) {
-            return db.collection("coachings").doc(cred.user.uid).set({
-              coachingName: coachingName,
-              email: email,
-              createdAt: new Date().toISOString()
-            });
-          })
-          .catch(function(err) {
-            msg.className = "msg error";
-            msg.textContent = err.code === "auth/email-already-in-use"
-              ? "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। 'লগইন করুন' ট্যাবে গিয়ে লগইন করুন।"
-              : "সমস্যা: " + err.message;
-          });
-      } else {
-        auth.signInWithEmailAndPassword(email, password)
-          .catch(function() {
-            msg.className = "msg error";
-            msg.textContent = "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।";
-          });
-      }
-    }
-
-    function handleLogout() {
-      if (auth) auth.signOut();
-    }
-
-    function startListeners(uid) {
-      if (unsubStudents) unsubStudents();
-      if (unsubExams) unsubExams();
-
-      unsubStudents = db.collection("coachings").doc(uid).collection("students")
-        .onSnapshot(function(snap) {
-          students = [];
-          snap.forEach(function(doc) {
-            var d = doc.data();
-            d.id = doc.id;
-            students.push(d);
-          });
-          students.sort(function(a, b) {
-            return (b.createdAt || "").localeCompare(a.createdAt || "");
-          });
-          renderAll();
-        });
-
-      unsubExams = db.collection("coachings").doc(uid).collection("exams")
-        .onSnapshot(function(snap) {
-          exams = [];
-          snap.forEach(function(doc) {
-            var d = doc.data();
-            d.id = doc.id;
-            exams.push(d);
-          });
-          exams.sort(function(a, b) {
-            return (b.percentage || 0) - (a.percentage || 0);
-          });
-          renderAll();
-        });
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.remove("hidden");
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
-    }
-
-    function openStudentModal(stId) {
-      var form = document.getElementById("student-form");
-      form.reset();
-      document.getElementById("edit-st-id").value = "";
-
-      if (stId) {
-        var st = students.find(function(s) { return s.id === stId; });
-        if (!st) return;
-        document.getElementById("st-modal-title").textContent = "শিক্ষার্থীর তথ্য এডিট করুন";
-        document.getElementById("edit-st-id").value = st.id;
-        document.getElementById("st-name").value = st.name;
-        document.getElementById("st-batch").value = st.batch;
-        document.getElementById("st-phone").value = st.phone;
-        document.getElementById("st-fee").value = st.monthlyFee || 0;
-        document.getElementById("st-billed").value = st.totalBilled || 0;
-        document.getElementById("st-paid").value = st.totalPaid || 0;
-      } else {
-        document.getElementById("st-modal-title").textContent = "+ নতুন শিক্ষার্থী যোগ করুন";
-        document.getElementById("st-paid").value = 0;
-      }
-      openModal("student-modal");
-    }
-
-    document.getElementById("st-fee").addEventListener("input", function() {
-      if (!document.getElementById("edit-st-id").value) {
-        document.getElementById("st-billed").value = this.value;
-      }
-    });
-
-    function saveStudent(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      var id = document.getElementById("edit-st-id").value;
-      var data = {
-        name: document.getElementById("st-name").value.trim(),
-        batch: document.getElementById("st-batch").value.trim(),
-        phone: document.getElementById("st-phone").value.trim(),
-        monthlyFee: Number(document.getElementById("st-fee").value) || 0,
-        totalBilled: Number(document.getElementById("st-billed").value) || 0,
-        totalPaid: Number(document.getElementById("st-paid").value) || 0
-      };
-
-      var ref = db.collection("coachings").doc(currentUser.uid).collection("students");
-      if (id) {
-        ref.doc(id).update(data).then(function() { closeModal("student-modal"); });
-      } else {
-        data.createdAt = new Date().toISOString();
-        ref.add(data).then(function() { closeModal("student-modal"); });
-      }
-    }
-
-    function deleteStudent(id, name) {
-      if (!currentUser) return;
-      if (!confirm(name + "-কে তালিকা থেকে মুছে ফেলতে চান?")) return;
-      db.collection("coachings").doc(currentUser.uid).collection("students").doc(id).delete();
-    }
-
-    function addMonthlyBillAll() {
-      if (!currentUser || students.length === 0) {
-        alert("আগে শিক্ষার্থী যোগ করুন।");
-        return;
-      }
-      if (!confirm("সব শিক্ষার্থীর অ্যাকাউন্টে তাদের নির্ধারিত মাসিক বেতনের নতুন বিল যোগ করবেন?")) return;
-
-      var batch = db.batch();
-      var ref = db.collection("coachings").doc(currentUser.uid).collection("students");
-      students.forEach(function(st) {
-        var newBilled = (Number(st.totalBilled) || 0) + (Number(st.monthlyFee) || 0);
-        batch.update(ref.doc(st.id), { totalBilled: newBilled });
-      });
-      batch.commit().then(function() {
-        alert("সবার মাসিক বিল সফলভাবে যোগ হয়েছে!");
-      });
-    }
-
-    function openPayModal(stId) {
-      var st = students.find(function(s) { return s.id === stId; });
-      if (!st) return;
-      var due = Math.max(0, (Number(st.totalBilled) || 0) - (Number(st.totalPaid) || 0));
-      document.getElementById("pay-st-id").value = st.id;
-      document.getElementById("pay-st-info").textContent =
-        st.name + " (" + st.batch + ") — বর্তমান বকেয়া: ৳" + due;
-      document.getElementById("pay-amount").value = due > 0 ? due : (st.monthlyFee || "");
-      document.getElementById("pay-note").value = "";
-      openModal("pay-modal");
-    }
-
-    function submitPayment(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      var stId = document.getElementById("pay-st-id").value;
-      var amount = Number(document.getElementById("pay-amount").value) || 0;
-      var note = document.getElementById("pay-note").value.trim();
-      var st = students.find(function(s) { return s.id === stId; });
-      if (!st || amount <= 0) return;
-
-      var newPaid = (Number(st.totalPaid) || 0) + amount;
-      var userRef = db.collection("coachings").doc(currentUser.uid);
-
-      userRef.collection("students").doc(stId).update({ totalPaid: newPaid });
-      userRef.collection("payments").add({
-        studentId: stId,
-        studentName: st.name,
-        amount: amount,
-        note: note,
-        date: new Date().toISOString()
-      });
-
-      closeModal("pay-modal");
-    }
-
-    function openExamModal(preselectStId) {
-      if (students.length === 0) {
-        alert("আগে শিক্ষার্থী যোগ করুন।");
-        return;
-      }
-      var sel = document.getElementById("exam-st-id");
-      sel.innerHTML = "";
-      students.forEach(function(st) {
-        var opt = document.createElement("option");
-        opt.value = st.id;
-        opt.textContent = st.name + " (" + st.batch + ")";
-        if (preselectStId && st.id === preselectStId) opt.selected = true;
-        sel.appendChild(opt);
-      });
-      document.getElementById("exam-subject").value = "";
-      document.getElementById("exam-obtained").value = "";
-      document.getElementById("exam-total").value = "100";
-      openModal("exam-modal");
-    }
-
-    function submitExam(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      var stId = document.getElementById("exam-st-id").value;
-      var st = students.find(function(s) { return s.id === stId; });
-      if (!st) return;
-
-      var subject = document.getElementById("exam-subject").value.trim();
-      var obtained = Number(document.getElementById("exam-obtained").value);
-      var total = Number(document.getElementById("exam-total").value);
-      var percentage = total > 0 ? Math.round((obtained / total) * 1000) / 10 : 0;
-
-      db.collection("coachings").doc(currentUser.uid).collection("exams").add({
-        studentId: stId,
-        studentName: st.name,
-        batch: st.batch,
-        subject: subject,
-        obtained: obtained,
-        total: total,
-        percentage: percentage,
-        createdAt: new Date().toISOString()
-      }).then(function() {
-        closeModal("exam-modal");
-      });
-    }
-
-    function sendWhatsApp(stId) {
-      var st = students.find(function(s) { return s.id === stId; });
-      if (!st) return;
-
-      var cleanPhone = (st.phone || "").replace(/\D/g, "");
-      if (cleanPhone.startsWith("01")) {
-        cleanPhone = "88" + cleanPhone;
-      }
-
-      var due = Math.max(0, (Number(st.totalBilled) || 0) - (Number(st.totalPaid) || 0));
-      var stExams = exams.filter(function(ex) { return ex.studentId === st.id; });
-      var latestExamText = "";
-      if (stExams.length > 0) {
-        var last = stExams[0];
-        latestExamText = "\nসর্বশেষ পরীক্ষা (" + last.subject + "): " + last.obtained + "/" + last.total + " (" + last.percentage + "%)";
-      }
-
-      var message = "আসসালামু আলাইকুম,\n" +
-        coachingTitle + " থেকে জানাচ্ছি:\n" +
-        "শিক্ষার্থী: " + st.name + " (" + st.batch + ")\n" +
-        "মোট জমা: ৳" + (st.totalPaid || 0) + "\n" +
-        (due > 0 ? "বকেয়া বেতন: ৳" + due + " (অনুগ্রহ করে দ্রুত পরিশোধ করবেন)" : "বেতন স্ট্যাটাস: সম্পূর্ণ পরিশোধিত ✅") +
-        latestExamText +
-        "\nধন্যবাদ।";
-
-      var waBase = "https://wa" + ".me/";
-      var url = waBase + cleanPhone + "?text=" + encodeURIComponent(message);
-      window.open(url, "_blank");
-    }
-
-    function esc(str) {
-      var d = document.createElement("div");
-      d.textContent = str || "";
-      return d.innerHTML;
-    }
-
-    function renderAll() {
-      var totalStudents = students.length;
-      var totalDue = 0;
-      var totalPaid = 0;
-      var clearCount = 0;
-      var dueStudents = [];
-
-      students.forEach(function(st) {
-        var billed = Number(st.totalBilled) || 0;
-        var paid = Number(st.totalPaid) || 0;
-        var due = Math.max(0, billed - paid);
-        totalPaid += paid;
-        totalDue += due;
-        if (due === 0) {
-          clearCount++;
-        } else {
-          dueStudents.push({ st: st, due: due });
-        }
-      });
-
-      document.getElementById("stat-students").textContent = totalStudents;
-      document.getElementById("stat-due").textContent = "৳" + totalDue;
-      document.getElementById("stat-paid").textContent = "৳" + totalPaid;
-      document.getElementById("stat-clear").textContent = clearCount;
-
-      document.getElementById("due-count").textContent = dueStudents.length;
-      var dueDiv = document.getElementById("due-list");
-      if (dueStudents.length === 0) {
-        dueDiv.innerHTML = '<p style="font-size:13px;color:#059669;font-weight:600;">সবার বেতন পরিশোধিত আছে!</p>';
-      } else {
-        dueDiv.innerHTML = dueStudents.map(function(item) {
-          var st = item.st;
-          return '<div class="item-box due-box">' +
-            '<div class="row-between">' +
-              '<div><strong>' + esc(st.name) + '</strong><br><span class="badge">' + esc(st.batch) + '</span></div>' +
-              '<strong style="color:#dc2626;font-size:15px;">বাকি: ৳' + item.due + '</strong>' +
-            '</div>' +
-            '<div class="btn-row">' +
-              '<button class="btn-xs b-pay" onclick="openPayModal(\'' + st.id + '\')">বেতন জমা</button>' +
-              '<button class="btn-xs b-wa" onclick="sendWhatsApp(\'' + st.id + '\')">WhatsApp তাগাদা</button>' +
-            '</div>' +
-          '</div>';
-        }).join("");
-      }
-
-      var topDiv = document.getElementById("top-results-list");
-      if (exams.length === 0) {
-        topDiv.innerHTML = '<p style="font-size:13px;color:#64748b;">এখনো কোনো পরীক্ষার নম্বর যোগ হয়নি।</p>';
-      } else {
-        topDiv.innerHTML = exams.slice(0, 5).map(function(ex, idx) {
-          return '<div class="item-box top-box">' +
-            '<div class="row-between">' +
-              '<div><strong>#' + (idx + 1) + ' ' + esc(ex.studentName) + '</strong><br>' +
-              '<span class="badge">' + esc(ex.batch) + ' • ' + esc(ex.subject) + '</span></div>' +
-              '<strong style="color:#059669;font-size:14px;">' + ex.obtained + '/' + ex.total + ' (' + ex.percentage + '%)</strong>' +
-            '</div>' +
-          '</div>';
-        }).join("");
-      }
-
-      var q = document.getElementById("search-input").value.trim().toLowerCase();
-      var filtered = students.filter(function(st) {
-        return (st.name || "").toLowerCase().indexOf(q) !== -1 ||
-               (st.batch || "").toLowerCase().indexOf(q) !== -1;
-      });
-      document.getElementById("all-count").textContent = filtered.length;
-
-      var allDiv = document.getElementById("all-students-list");
-      if (filtered.length === 0) {
-        allDiv.innerHTML = '<p style="font-size:13px;color:#64748b;text-align:center;">কোনো শিক্ষার্থী পাওয়া যায়নি।</p>';
-      } else {
-        allDiv.innerHTML = filtered.map(function(st) {
-          var due = Math.max(0, (Number(st.totalBilled) || 0) - (Number(st.totalPaid) || 0));
-          var statusBadge = due > 0
-            ? '<span class="badge badge-due">বাকি: ৳' + due + '</span>'
-            : '<span class="badge badge-ok">পরিশোধিত</span>';
-
-          return '<div class="item-box">' +
-            '<div class="row-between">' +
-              '<div><strong>' + esc(st.name) + '</strong><br><span class="badge">' + esc(st.batch) + '</span> ' + statusBadge + '</div>' +
-              '<div style="text-align:right;font-size:12px;"><strong>৳' + (st.monthlyFee || 0) + '/মাস</strong><br><span style="color:#059669;">জমা: ৳' + (st.totalPaid || 0) + '</span></div>' +
-            '</div>' +
-            '<div class="meta-text">অভিভাবক: ' + esc(st.phone) + ' • মোট বিল: ৳' + (st.totalBilled || 0) + '</div>' +
-            '<div class="btn-row">' +
-              '<button class="btn-xs b-pay" onclick="openPayModal(\'' + st.id + '\')">বেতন জমা</button>' +
-              '<button class="btn-xs b-exam" onclick="openExamModal(\'' + st.id + '\')">নম্বর</button>' +
-              '<button class="btn-xs b-wa" onclick="sendWhatsApp(\'' + st.id + '\')">WhatsApp</button>' +
-              '<button class="btn-xs b-edit" onclick="openStudentModal(\'' + st.id + '\')">এডিট</button>' +
-              '<button class="btn-xs b-del" onclick="deleteStudent(\'' + st.id + '\', \'' + esc(st.name).replace(/'/g, "\\'") + '\')">ডিলিট</button>' +
-            '</div>' +
-          '</div>';
-        }).join("");
-      }
-    }
-  </script>
+<body class="adm">
+<main>
+<div id="msg" role="status"></div>
+<header>
+<h1>ব্যাচবন্ধু</h1>
+<p>বেতন, বকেয়া আর রেজাল্ট, এক জায়গায়</p>
+<div class="sum" data-adm><div>শিক্ষার্থী<b id="count"></b></div><div>মোট বকেয়া<b id="total"></b></div></div>
+</header>
+<div data-p="home" class="on"><section><h3>📢 নোটিশ</h3><div id="notice"></div></section>
+<section><h3>📅 আজকের ক্লাস</h3><div id="today"></div></section>
+<div class="tiles" data-adm><div>💰 মোট জমা<b id="paid"></b></div><div>✅ পরিশোধ করেছে<b id="clear"></b></div></div>
+<section data-adm><h3>⏳ যাদের বেতন বাকি</h3><div id="dues"></div></section>
+<section data-adm><h3>🏆 সেরা ফলাফল</h3><div id="top"></div></section>
+</div>
+<div data-p="att" data-adm><h3>✅ হাজিরা</h3><input type="date" id="date"><div id="att"></div></div>
+<div data-p="stu" data-adm><h3>👨‍🎓 সব শিক্ষার্থী</h3>
+<details><summary>+ নতুন শিক্ষার্থী</summary>
+<form id="add">
+<input name="name" placeholder="নাম" required>
+<input name="cls" placeholder="ক্লাস / ব্যাচ" required>
+<input name="phone" type="tel" placeholder="গার্জেনের নম্বর (01...)" pattern="01[0-9]{9}" required>
+<input name="fee" type="number" min="0" placeholder="মাসিক বেতন" required>
+<button>যোগ করুন</button>
+</form>
+</details>
+<div id="list"></div></div>
+<div data-p="rou"><h3>📅 ক্লাস রুটিন</h3><div class="chips" id="days"></div><div id="routine"></div></div>
+<div data-p="sir"><h3>👨‍🏫 আমাদের স্যারগণ</h3><input id="q" placeholder="বিষয় বা স্যারের নাম খুঁজুন"><div class="chips" id="groups"></div><div id="sirs"></div></div>
+</main>
+<nav id="nav"><button data-t="home" class="on">🏠<br>হোম</button><button data-t="att" data-adm>✅<br>হাজিরা</button><button data-t="stu" data-adm>👨‍🎓<br>শিক্ষার্থী</button><button data-t="rou">📅<br>রুটিন</button><button data-t="sir">👨‍🏫<br>স্যার</button></nav>
+<script src="data.js"></script>
+<script>
+var S,db=null;
+function say(t){document.getElementById('msg').textContent=t}
+try{S=JSON.parse(localStorage.getItem('khata'))}catch(e){}
+if(!S)S=[{id:'a',name:'রাফি (স্যাম্পল)',cls:'SSC',phone:'01700000000',fee:1200,billed:2400,paid:1200,marks:[['গণিত',38,50]]},{id:'b',name:'নুসরাত (স্যাম্পল)',cls:'HSC',phone:'01700000000',fee:1500,billed:1500,paid:1500,marks:[['ইংরেজি',45,50]]}];
+function save(){try{localStorage.setItem('khata',JSON.stringify(S))}catch(e){say('সেভ হয়নি')}}
+function num(p){return String(p||'').replace(/\D/g,'')}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function msg(s){
+var due=s.billed-s.paid,m=s.marks.map(function(x){return x[0]+': '+x[1]+'/'+x[2]}).join('\n');
+return'আসসালামু আলাইকুম,\n'+s.name+' ('+s.cls+')\nমোট জমা: ৳'+s.paid+'\nবকেয়া: ৳'+Math.max(due,0)+(due<0?'\nঅগ্রিম: ৳'+-due:'')+(m?'\nপরীক্ষার ফল:\n'+m:'')+'\n— কোচিং সেন্টার';
+}
+function draw(open){
+if(open===undefined){var o=document.querySelector('#list details[open]');if(o)open=+o.dataset.i}
+var total=0;
+document.getElementById('list').innerHTML=S.map(function(s,i){
+var due=s.billed-s.paid;total+=Math.max(due,0);
+return'<details data-i="'+i+'"'+(i===open?' open':'')+'><summary>'+esc(s.name)+' · '+esc(s.cls)+(due>0?'<span class="due">বাকি ৳'+due+'</span>':'<span class="ok">পরিশোধ</span>')+'</summary>'+
+'<form data-a="pay"><input name="v" type="number" min="1" placeholder="বেতন জমা (টাকা)" required><button>জমা লিখুন</button></form>'+
+'<button data-a="bill">নতুন মাসের বেতন যোগ (৳'+s.fee+')</button>'+
+'<form data-a="mark"><input name="sub" placeholder="বিষয়" required><input name="got" type="number" min="0" placeholder="পেয়েছে" required><input name="of" type="number" min="1" placeholder="পূর্ণমান" required><button>নম্বর লিখুন</button></form>'+
+'<p>'+s.marks.map(function(x){return esc(x[0])+': '+(+x[1])+'/'+(+x[2])}).join('<br>')+'</p>'+
+'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/88'+num(s.phone)+'?text='+encodeURIComponent(msg(s))+'">গার্জেনকে WhatsApp করুন</a>'+
+'<button class="del" data-a="del">মুছে ফেলুন</button></details>';
+}).join('');
+function put(id,h){document.getElementById(id).innerHTML=h}
+function row(a,b){return'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'}
+put('paid','৳'+S.reduce(function(t,s){return t+s.paid},0));
+put('clear',S.filter(function(s){return s.billed<=s.paid}).length+' জন');
+put('dues',S.filter(function(s){return s.billed>s.paid}).map(function(s){return row(esc(s.name),'৳'+(s.billed-s.paid))}).join('')||'কারো বাকি নেই');
+var R=[];S.forEach(function(s){s.marks.forEach(function(x){R.push([s.name,x[0],x[1]/x[2]])})});
+put('top',R.sort(function(a,b){return b[2]-a[2]}).slice(0,3).map(function(x){return row(esc(x[0])+' · '+esc(x[1]),Math.round(x[2]*100)+'%')}).join('')||'এখনো ফল নেই');
+document.getElementById('count').textContent=S.length;
+document.getElementById('total').textContent='৳'+total;
+}
+document.getElementById('add').onsubmit=function(e){
+e.preventDefault();var d=new FormData(e.target),f=+d.get('fee');
+var st={id:'s'+Date.now(),name:d.get('name'),cls:d.get('cls'),phone:d.get('phone'),fee:f,billed:f,paid:0,marks:[],att:{}};S.push(st);
+e.target.reset();e.target.parentNode.open=false;save(st);draw();
+};
+var list=document.getElementById('list');
+list.addEventListener('submit',function(e){
+e.preventDefault();var i=+e.target.closest('details').dataset.i,d=new FormData(e.target);
+if(e.target.dataset.a==='pay')S[i].paid+=+d.get('v');
+else{if(+d.get('got')>+d.get('of')){e.target.got.setCustomValidity('পূর্ণমানের বেশি হতে পারে না');e.target.got.reportValidity();e.target.got.setCustomValidity('');return}S[i].marks.push([d.get('sub'),+d.get('got'),+d.get('of')])}
+save(S[i]);draw(i);
+});
+list.addEventListener('click',function(e){
+var b=e.target.closest('button[data-a]');if(!b)return;
+var i=+b.closest('details').dataset.i;
+if(b.dataset.a==='bill'){S[i].billed+=S[i].fee;save(S[i]);draw(i)}
+else if(b.dataset.a==='del'){if(b.dataset.sure){S.splice(i,1);save();draw()}else{b.dataset.sure=1;b.textContent='নিশ্চিত? আবার চাপুন'}}
+});
+draw();
+var DN=['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'],day=new Date().getDay(),grp='সব';
+function $(i){return document.getElementById(i)}
+function name(t){return t[2]?esc(t[2]):'স্যারের নাম যোগ হয়নি'}
+function classes(d){return TEACHERS.filter(function(t){return t[4].indexOf(d)>-1}).sort(function(a,b){return a[5].localeCompare(b[5],'bn')}).map(function(t){return'<div class="row"><span>'+esc(t[1])+'<br><small>'+esc(t[0])+' · '+name(t)+'</small></span><b>'+esc(t[5])+'</b></div>'}).join('')||'কোনো ক্লাস নেই'}
+function chips(id,items,cur){$(id).innerHTML=items.map(function(x){return'<button data-v="'+x[0]+'" class="'+(x[0]==cur?'on':'')+'">'+x[1]+'</button>'}).join('')}
+function routine(){chips('days',[6,0,1,2,3,4,5].map(function(d){return[d,DN[d]]}),day);$('routine').innerHTML='<div class="card">'+classes(day)+'</div>'}
+function sirs(){
+chips('groups',['সব','সবার','বিজ্ঞান','মানবিক','ব্যবসায় শিক্ষা'].map(function(g){return[g,g=='সবার'?'আবশ্যিক':g]}),grp);
+var q=$('q').value.trim();
+$('sirs').innerHTML=TEACHERS.filter(function(t){return(grp=='সব'||t[0]==grp)&&(t[1]+t[2]).indexOf(q)>-1}).map(function(t){
+return'<div class="card"><b>'+esc(t[1])+'</b><br>'+name(t)+'<br><small>'+t[4].map(function(d){return DN[d]}).join(', ')+' · '+esc(t[5])+'</small>'+(num(t[3])?'<div class="act"><a class="wa" href="tel:'+num(t[3])+'">📞 কল</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/88'+num(t[3])+'">💬 WhatsApp</a></div>':'<br><small>📵 নম্বর যোগ হয়নি</small>')+'</div>'}).join('')||'কিছু পাওয়া যায়নি';
+}
+function pub(){$('notice').textContent=NOTICE;$('today').innerHTML=classes(new Date().getDay());routine();sirs()}
+var d0=new Date();$('date').value=new Date(d0-d0.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function att(){var d=$('date').value;$('att').innerHTML=S.map(function(s,i){var v=(s.att||{})[d];
+return'<div class="card" data-i="'+i+'"><b>'+esc(s.name)+'</b> · '+esc(s.cls)+'<div class="pa"><button data-v="1" class="'+(v===1?'y':'')+'">উপস্থিত</button><button data-v="0" class="'+(v===0?'n':'')+'">অনুপস্থিত</button></div>'+(v===0?'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/88'+num(s.phone)+'?text='+encodeURIComponent('আসসালামু আলাইকুম, '+s.name+' '+d+' তারিখে কোচিংয়ে অনুপস্থিত ছিল। — ব্যাচবন্ধু')+'">গার্জেনকে জানান</a>':'')+'</div>'}).join('')||'আগে শিক্ষার্থী যোগ করুন'}
+$('date').onchange=att;
+$('att').onclick=function(e){var v=e.target.dataset.v;if(v===undefined)return;var s=S[+e.target.closest('.card').dataset.i];s.att=Object.assign({},s.att);s.att[$('date').value]=+v;save(s);att()};
+pub();att();
+$('nav').addEventListener('click',att);
+</script>
 </body>
 </html>
