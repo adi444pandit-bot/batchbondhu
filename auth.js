@@ -1,14 +1,16 @@
-import { initializeApp } from 'https://gstatic.com';
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } from 'https://gstatic.com';
-import { getFirestore, doc, getDoc, setDoc } from 'https://gstatic.com';
+const CDN = 'https://gstatic.com';
+const { initializeApp } = await import(CDN + 'firebase-app.js');
+const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(CDN + 'firebase-auth.js');
+const { getFirestore, doc, getDoc, setDoc } = await import(CDN + 'firebase-firestore.js');
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD45kidWKGzaJWKYDNaz4",
-  authDomain: "firebaseapp.com",
+  apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
+  authDomain: "batchbondhu.firebaseapp.com",
   projectId: "batchbondhu",
   storageBucket: "batchbondhu.firebasestorage.app",
   messagingSenderId: "1092897005335",
-  appId: "1:1092897005335:web:d790fa5277c7e2a9dae152"
+  appId: "1:1092897005335:web:d790fa5277c7e2a9dae152",
+  measurementId: "G-FGS75LMZHE"
 };
 
 const app = initializeApp(firebaseConfig);
