@@ -548,7 +548,7 @@ try {
     if (!v('em') || !v('pw')) return sayErr('ইমেইল এবং পাসওয়ার্ড দিন');
     sayErr('লগইন হচ্ছে...');
         signInWithEmailAndPassword(auth, v('em'), v('pw')).then(() => location.reload(), e => sayErr('লগইন হয়নি: ' + e.message));
-
+  };
   el('btn-up').onclick = async () => {
     if (!v('cn') || !v('em') || v('pw').length < 8) return sayErr('কোচিংয়ের নাম, ইমেইল এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন');
     sayErr('নতুন অ্যাকাউন্ট তৈরি হচ্ছে...');
