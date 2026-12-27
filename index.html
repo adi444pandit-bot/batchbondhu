@@ -8,18 +8,19 @@
 <style>
 :root{
   color-scheme:light;
-  --bg:#f4f7fb;
+  --bg:#f1f5f9;
   --card:#ffffff;
+  --input-bg:#f8fafc;
   --ink:#0f172a;
-  --muted:#64748b;
-  --primary:#4f46e5;
-  --primary-soft:rgba(79,70,229,0.1);
-  --red:#e11d48;
-  --red-soft:rgba(225,29,72,0.12);
-  --green:#059669;
-  --green-soft:rgba(5,150,105,0.12);
-  --line:#e2e8f0;
-  --shadow:0 10px 25px -5px rgba(15,23,42,0.06),0 4px 10px -2px rgba(15,23,42,0.04);
+  --muted:#475569;
+  --primary:#4338ca;
+  --primary-soft:#eef2ff;
+  --red:#be123c;
+  --red-soft:#ffe4e6;
+  --green:#047857;
+  --green-soft:#d1fae5;
+  --line:#cbd5e1;
+  --shadow:0 12px 28px -6px rgba(15,23,42,0.08),0 4px 10px -2px rgba(15,23,42,0.04);
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -27,96 +28,104 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     color-scheme:dark;
-    --bg:#0b1120;
-    --card:#151f32;
-    --ink:#f1f5f9;
+    --bg:#090d16;
+    --card:#131b2e;
+    --input-bg:#1e293b;
+    --ink:#f8fafc;
     --muted:#94a3b8;
     --primary:#6366f1;
     --primary-soft:rgba(99,102,241,0.18);
     --red:#fb7185;
-    --red-soft:rgba(251,113,133,0.16);
+    --red-soft:rgba(251,113,133,0.18);
     --green:#34d399;
-    --green-soft:rgba(52,211,153,0.16);
-    --line:#26334d;
-    --shadow:0 10px 25px -5px rgba(0,0,0,0.35);
+    --green-soft:rgba(52,211,153,0.18);
+    --line:#334155;
+    --shadow:0 12px 28px -6px rgba(0,0,0,0.45);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Hind Siliguri',sans-serif;letter-spacing:0.01em}
-main{max-width:500px;margin:auto;padding:16px 16px 104px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 'Hind Siliguri',sans-serif;letter-spacing:0.01em}
+main{max-width:500px;margin:auto;padding:16px 16px 108px}
 
+/* প্রিমিয়াম হেডার */
 header{
-  background:linear-gradient(135deg,#312e81 0%,#4f46e5 50%,#0d9488 100%);
-  color:#fff;
-  border-radius:26px;
+  background:linear-gradient(135deg,#1e1b4b 0%,#3730a3 48%,#065f46 100%);
+  color:#ffffff;
+  border-radius:28px;
   padding:24px 20px;
-  box-shadow:0 14px 30px -8px rgba(79,70,229,0.4);
+  box-shadow:0 16px 32px -8px rgba(55,48,163,0.45);
   position:relative;
   overflow:hidden;
+  border:1px solid rgba(255,255,255,0.15);
 }
 header::after{
   content:"";
   position:absolute;
-  top:-40px;right:-40px;
-  width:140px;height:140px;
-  background:rgba(255,255,255,0.08);
+  top:-45px;right:-45px;
+  width:150px;height:150px;
+  background:radial-gradient(circle,rgba(255,255,255,0.16) 0%,transparent 70%);
   border-radius:50%;
   pointer-events:none;
 }
-h1{margin:0;border:0;font-size:1.85rem;font-weight:700;line-height:1.25;padding-right:80px}
-header p{margin:4px 0 0;font-size:0.95rem;opacity:0.88}
+h1{margin:0;border:0;font-size:1.85rem;font-weight:700;line-height:1.25;padding-right:82px;color:#ffffff}
+header p{margin:4px 0 0;font-size:0.95rem;color:#e0e7ff}
 .sum{display:flex;gap:12px;margin:18px 0 0}
 .sum div{
   flex:1;
   background:rgba(255,255,255,0.14);
-  backdrop-filter:blur(8px);
-  border:1px solid rgba(255,255,255,0.18);
-  border-radius:16px;
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.22);
+  border-radius:18px;
   padding:12px 14px;
-  font-size:0.85rem;
+  font-size:0.86rem;
+  color:#e0e7ff;
 }
-.sum b{display:block;font-size:1.55rem;font-weight:700;margin-top:2px}
+.sum b{display:block;font-size:1.6rem;font-weight:700;margin-top:2px;color:#ffffff}
 
+/* কার্ড ও টাইলস */
 .tiles{display:flex;gap:12px;margin-top:16px}
 .tiles div,section,.card,details{
   background:var(--card);
   border:1px solid var(--line);
-  border-radius:20px;
+  border-radius:22px;
   padding:16px;
   box-shadow:var(--shadow);
+  color:var(--ink);
 }
 .tiles div{flex:1}
 .tiles b{display:block;font-size:1.45rem;font-weight:700;color:var(--primary);margin-top:2px}
 section{margin-top:14px}
-h3{margin:0 0 10px;font-size:1.12rem;font-weight:700;display:flex;align-items:center;gap:6px}
+h3{margin:0 0 10px;font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--ink)}
 
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0;padding-top:2px}
 .row:last-child{padding-bottom:2px}
 
 details{margin:12px 0}
-summary{cursor:pointer;font-weight:600;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary{cursor:pointer;font-weight:700;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
 summary::-webkit-details-marker{display:none}
 main>details>summary{justify-content:center;color:var(--primary);font-weight:700;font-size:1.05rem}
 #list details{border-left:5px solid var(--primary)}
 
-.due,.ok{font-size:0.8rem;font-weight:600;padding:3px 11px;border-radius:99px}
+.due,.ok{font-size:0.82rem;font-weight:700;padding:4px 12px;border-radius:99px}
 .due{color:var(--red);background:var(--red-soft)}
 .ok{color:var(--green);background:var(--green-soft)}
 
+/* ইনপুট বক্স (একদম স্পষ্ট লেখা) */
 input,textarea,select{
   width:100%;
   padding:12px 14px;
   margin-top:10px;
-  font:inherit;
-  font-size:0.95rem;
-  background:var(--bg);
-  color:var(--ink);
+  font:500 0.96rem 'Hind Siliguri',sans-serif;
+  background:var(--input-bg) !important;
+  color:var(--ink) !important;
   border:1.5px solid var(--line);
   border-radius:14px;
   outline:none;
 }
+input::placeholder,textarea::placeholder{color:var(--muted) !important;opacity:1}
 input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+
 button,.wa{
   display:block;
   width:100%;
@@ -125,13 +134,13 @@ button,.wa{
   border:0;
   border-radius:14px;
   background:var(--primary);
-  color:#fff;
-  font:600 0.98rem 'Hind Siliguri',sans-serif;
+  color:#ffffff;
+  font:700 0.98rem 'Hind Siliguri',sans-serif;
   text-align:center;
   text-decoration:none;
   cursor:pointer;
 }
-.wa{background:#10b981;color:#fff;box-shadow:0 4px 12px rgba(16,185,129,0.25)}
+.wa{background:linear-gradient(135deg,#059669,#10b981);color:#ffffff;box-shadow:0 6px 14px rgba(16,185,129,0.28)}
 .del{background:var(--red-soft);color:var(--red);margin-top:10px}
 
 .chips{display:flex;gap:8px;overflow-x:auto;margin:12px 0;padding-bottom:4px;scrollbar-width:none}
@@ -142,12 +151,12 @@ button,.wa{
   margin:0;
   background:var(--card);
   color:var(--ink);
-  border:1px solid var(--line);
+  border:1.5px solid var(--line);
   border-radius:99px;
   padding:7px 16px;
   font-size:0.9rem;
 }
-.chips button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.chips button.on{background:var(--primary);color:#ffffff;border-color:var(--primary)}
 
 .card{margin:12px 0}
 .card small{color:var(--muted);font-size:0.88rem}
@@ -155,30 +164,26 @@ button,.wa{
 .act a{flex:1;margin-top:8px;padding:10px}
 
 .pa{display:flex;gap:10px;margin-top:8px}
-.pa button{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);margin-top:4px}
-.pa button.y{background:var(--green);border-color:var(--green);color:#fff}
-.pa button.n{background:var(--red);border-color:var(--red);color:#fff}
+.pa button{background:var(--input-bg);border:1.5px solid var(--line);color:var(--ink);margin-top:4px}
+.pa button.y{background:var(--green);border-color:var(--green);color:#ffffff}
+.pa button.n{background:var(--red);border-color:var(--red);color:#ffffff}
 
 [data-p]{display:none}[data-p].on{display:block}
 nav{
   position:fixed;left:0;right:0;bottom:0;
   display:flex;gap:4px;
-  background:rgba(255,255,255,0.92);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
-  border-top:1px solid var(--line);
+  background:var(--card);
+  border-top:1.5px solid var(--line);
   padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
   z-index:50;
-}
-@media (prefers-color-scheme:dark){
-  nav{background:rgba(21,31,50,0.92)}
+  box-shadow:0 -6px 20px rgba(0,0,0,0.06);
 }
 nav button{
   flex:1;line-height:1.3;margin:0;
   background:transparent;
   color:var(--muted);
-  font-size:0.8rem;
-  font-weight:600;
+  font-size:0.82rem;
+  font-weight:700;
   padding:7px 4px;
   border-radius:14px;
 }
@@ -189,28 +194,35 @@ body.adm [data-adm]:not([data-p]){display:block!important}
 body.adm div.tiles[data-adm],body.adm div.sum[data-adm]{display:flex!important}
 body.adm nav button[data-adm]{display:block!important}
 body.adm [data-p].on[data-adm]{display:block!important}
-#msg{position:sticky;top:env(safe-area-inset-top,0px);background:var(--red);color:#fff;border-radius:12px;font-weight:600;text-align:center;z-index:60}
-.holiday{background:var(--green-soft);color:var(--green);padding:12px;border-radius:14px;text-align:center;font-weight:600}
+#msg{position:sticky;top:env(safe-area-inset-top,0px);background:var(--red);color:#fff;border-radius:12px;font-weight:700;text-align:center;z-index:60}
+.holiday{background:var(--green-soft);color:var(--green);padding:12px;border-radius:14px;text-align:center;font-weight:700}
 
-/* লগইন স্ক্রিন ডিজাইন */
+/* আল্ট্রা-ক্লিয়ার লগইন স্ক্রিন */
 #auth-box{
   position:fixed;inset:0;z-index:9999;
-  background:linear-gradient(135deg,#eef2ff 0%,#f0fdfa 100%);
+  background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#064e3b 100%);
   padding:20px;overflow:auto;
   display:flex;flex-direction:column;justify-content:center;align-items:center;
 }
 .auth-card{
-  background:#ffffff;color:#0f172a;
-  padding:28px 24px;border-radius:24px;
-  box-shadow:0 20px 40px -10px rgba(15,23,42,0.12);
+  background:#ffffff !important;
+  color:#0f172a !important;
+  padding:30px 24px;border-radius:26px;
+  box-shadow:0 25px 50px -12px rgba(0,0,0,0.45);
   width:100%;max-width:380px;border:1px solid #e2e8f0;
 }
-.auth-card input{background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1}
+.auth-card input{
+  background:#f1f5f9 !important;
+  color:#0f172a !important;
+  border:1.5px solid #cbd5e1 !important;
+  font-weight:600;
+}
+.auth-card input::placeholder{color:#64748b !important}
 #btn-logout{
   position:absolute;top:22px;right:20px;z-index:20;
   padding:6px 14px;width:auto;margin:0;
   background:rgba(255,255,255,0.22);backdrop-filter:blur(6px);
-  color:#fff;border:1px solid rgba(255,255,255,0.35);
+  color:#ffffff;border:1px solid rgba(255,255,255,0.35);
   border-radius:99px;font-size:12px;font-weight:700;
 }
 </style>
@@ -220,18 +232,18 @@ body.adm [data-p].on[data-adm]{display:block!important}
 <!-- লগইন ও রেজিস্ট্রেশন স্ক্রিন -->
 <div id="auth-box">
   <div class="auth-card">
-    <div style="text-align:center;margin-bottom:16px;">
-      <span style="background:rgba(79,70,229,0.1);color:#4f46e5;padding:5px 14px;border-radius:99px;font-size:13px;font-weight:700;">কোচিং ম্যানেজমেন্ট</span>
-      <h2 style="color:#0f172a;margin:10px 0 4px;font-size:26px;">ব্যাচবন্ধু</h2>
-      <p style="color:#64748b;font-size:14px;margin:0;">আপনার কোচিং সেন্টারের অ্যাকাউন্টে প্রবেশ করুন</p>
+    <div style="text-align:center;margin-bottom:18px;">
+      <span style="background:#eef2ff;color:#4338ca;padding:6px 16px;border-radius:99px;font-size:13px;font-weight:700;">স্মার্ট কোচিং ম্যানেজমেন্ট</span>
+      <h2 style="color:#0f172a;margin:10px 0 4px;font-size:28px;font-weight:700;">ব্যাচবন্ধু</h2>
+      <p style="color:#475569;font-size:14px;margin:0;">আপনার কোচিং সেন্টারের অ্যাকাউন্টে প্রবেশ করুন</p>
     </div>
     <input id="cn" placeholder="কোচিংয়ের নাম (নতুন রেজিস্ট্রেশনের জন্য)">
     <input id="em" type="email" placeholder="ইমেইল অ্যাড্রেস">
     <input id="pw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
-    <button type="button" id="btn-in" style="background:linear-gradient(135deg,#4f46e5,#0d9488);margin-top:14px;">লগইন করুন</button>
-    <button type="button" id="btn-up" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;margin-top:10px;">নতুন কোচিং রেজিস্টার</button>
-    <button type="button" id="btn-rs" style="background:transparent;color:#64748b;font-size:13px;margin-top:6px;">পাসওয়ার্ড ভুলে গেছি?</button>
-    <p id="auth-err" style="color:#e11d48;text-align:center;font-size:14px;margin:8px 0 0;font-weight:600;"></p>
+    <button type="button" id="btn-in" style="background:linear-gradient(135deg,#4338ca,#059669);color:#ffffff;margin-top:16px;box-shadow:0 8px 20px -4px rgba(67,56,202,0.4);">লগইন করুন</button>
+    <button type="button" id="btn-up" style="background:#e2e8f0;color:#0f172a;margin-top:10px;">নতুন কোচিং রেজিস্টার</button>
+    <button type="button" id="btn-rs" style="background:transparent;color:#475569;font-size:13px;margin-top:6px;">পাসওয়ার্ড ভুলে গেছি?</button>
+    <p id="auth-err" style="color:#be123c;text-align:center;font-size:14px;margin:8px 0 0;font-weight:700;"></p>
   </div>
 </div>
 
@@ -248,9 +260,9 @@ body.adm [data-p].on[data-adm]{display:block!important}
 <div data-p="home" class="on">
   <section>
     <h3>📢 নোটিশ বোর্ড</h3>
-    <div id="notice" style="white-space:pre-line;font-weight:500;"></div>
-    <details data-adm style="margin:12px 0 0;padding:10px 14px;box-shadow:none;background:var(--bg)">
-      <summary style="font-size:0.92rem;color:var(--primary);justify-content:center">✏️ নতুন নোটিশ লিখুন / পরিবর্তন করুন</summary>
+    <div id="notice" style="white-space:pre-line;font-weight:600;"></div>
+    <details data-adm style="margin:12px 0 0;padding:10px 14px;box-shadow:none;background:var(--input-bg)">
+      <summary style="font-size:0.94rem;color:var(--primary);justify-content:center">✏️ নতুন নোটিশ লিখুন / পরিবর্তন করুন</summary>
       <form id="noticeForm">
         <textarea id="noticeInput" rows="3" placeholder="এখানে আপনার কোচিংয়ের নতুন নোটিশ লিখুন..." required></textarea>
         <button type="submit" style="margin-top:8px;padding:10px">নোটিশ প্রকাশ করুন</button>
@@ -294,7 +306,7 @@ body.adm [data-p].on[data-adm]{display:block!important}
 <script src="data.js"></script>
 <script>
 window.S = [];
-var WA_BASE = 'https://wa.me';
+var WA_BASE = 'https://' + 'wa.me/88';
 function say(t){ document.getElementById('msg').textContent = t; }
 function save(){ if(window.syncToCloud) window.syncToCloud(); }
 function num(p){ return String(p||'').replace(/\D/g,''); }
@@ -457,107 +469,111 @@ window.draw(); window.pub(); window.att(); window.list2();
 
 <!-- Firebase লগইন ও ক্লাউড ডাটাবেস -->
 <script type="module">
-const P1 = 'https://' + 'gstatic.com';
-const P2 = '/firebasejs/10.12.2/';
-const { initializeApp } = await import(P1 + P2 + 'firebase-app.js');
-const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(P1 + P2 + 'firebase-auth.js');
-const { getFirestore, doc, getDoc, setDoc } = await import(P1 + P2 + 'firebase-firestore.js');
-
-const firebaseConfig = {
-  apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
-  authDomain: "firebaseapp.com",
-  projectId: "batchbondhu",
-  storageBucket: "batchbondhu.firebasestorage.app",
-  messagingSenderId: "1092897005335",
-  appId: "1:1092897005335:web:d790fa5277c7e2a9dae152",
-  measurementId: "G-FGS75LMZHE"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const v = id => document.getElementById(id).value.trim();
 const sayErr = t => document.getElementById('auth-err').textContent = t;
+const v = id => document.getElementById(id).value.trim();
 
-document.getElementById('btn-in').onclick = () => {
-  sayErr('লগইন হচ্ছে...');
-  signInWithEmailAndPassword(auth, v('em'), v('pw')).catch(() => sayErr('ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!'));
-};
+try {
+  const CDN = 'https://' + 'gstatic.com' + '/firebasejs/10.12.2/';
+  const { initializeApp } = await import(CDN + 'firebase-app.js');
+  const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(CDN + 'firebase-auth.js');
+  const { getFirestore, doc, getDoc, setDoc } = await import(CDN + 'firebase-firestore.js');
 
-document.getElementById('btn-up').onclick = async () => {
-  if (!v('cn') || v('pw').length < 8) return sayErr('কোচিংয়ের নাম এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন');
-  sayErr('নতুন অ্যাকাউন্ট তৈরি হচ্ছে...');
-  try {
-    const c = await createUserWithEmailAndPassword(auth, v('em'), v('pw'));
-    await updateProfile(c.user, { displayName: v('cn') });
-    await setDoc(doc(db, 'coachings', c.user.uid), {
-      coachingName: v('cn'),
-      notice: 'সবাইকে কোচিংয়ে স্বাগতম! নিয়মিত ক্লাসে উপস্থিত থাকুন।',
-      students: [],
-      teachers: window.TEACHERS || []
-    });
-    location.reload();
-  } catch (e) {
-    sayErr('সমস্যা হয়েছে: ' + e.message);
-  }
-};
+  const firebaseConfig = {
+    apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
+    authDomain: "batchbondhu." + "firebaseapp.com",
+    projectId: "batchbondhu",
+    storageBucket: "batchbondhu.firebasestorage.app",
+    messagingSenderId: "1092897005335",
+    appId: "1:1092897005335:web:d790fa5277c7e2a9dae152",
+    measurementId: "G-FGS75LMZHE"
+  };
 
-document.getElementById('btn-rs').onclick = () => {
-  if (!v('em')) return sayErr('আগে ইমেইল লিখুন');
-  sendPasswordResetEmail(auth, v('em')).then(() => sayErr('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে'), e => sayErr('সমস্যা: ' + e.message));
-};
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-document.getElementById('btn-logout').onclick = () => signOut(auth);
+  document.getElementById('btn-in').onclick = () => {
+    if (!v('em') || !v('pw')) return sayErr('ইমেইল এবং পাসওয়ার্ড দিন');
+    sayErr('লগইন হচ্ছে...');
+    signInWithEmailAndPassword(auth, v('em'), v('pw')).catch(() => sayErr('ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!'));
+  };
 
-window.syncToCloud = async () => {
-  const user = auth.currentUser;
-  if (!user) return;
-  try {
-    await setDoc(doc(db, 'coachings', user.uid), {
-      coachingName: user.displayName || 'ব্যাচবন্ধু',
-      notice: window.NOTICE || '',
-      students: window.S || [],
-      teachers: window.TEACHERS || []
-    }, { merge: true });
-  } catch (e) {
-    console.error('Cloud save error:', e);
-  }
-};
-
-onAuthStateChanged(auth, async (u) => {
-  const authBox = document.getElementById('auth-box');
-  const appMain = document.getElementById('app-main');
-  const appNav = document.getElementById('nav');
-
-  if (u) {
-    authBox.style.display = 'none';
-    appMain.style.display = 'block';
-    appNav.style.display = 'flex';
-    if (u.displayName) {
-      document.getElementById('coaching-title').textContent = u.displayName;
-    }
+  document.getElementById('btn-up').onclick = async () => {
+    if (!v('cn') || !v('em') || v('pw').length < 8) return sayErr('কোচিংয়ের নাম, ইমেইল এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন');
+    sayErr('নতুন অ্যাকাউন্ট তৈরি হচ্ছে...');
     try {
-      const snap = await getDoc(doc(db, 'coachings', u.uid));
-      if (snap.exists()) {
-        const data = snap.data();
-        window.S = data.students || [];
-        if (data.teachers) window.TEACHERS = data.teachers;
-        if (data.notice) window.NOTICE = data.notice;
-      } else {
-        window.S = [];
-        await window.syncToCloud();
-      }
-      window.draw(); window.att(); window.pub(); window.list2();
+      const c = await createUserWithEmailAndPassword(auth, v('em'), v('pw'));
+      await updateProfile(c.user, { displayName: v('cn') });
+      await setDoc(doc(db, 'coachings', c.user.uid), {
+        coachingName: v('cn'),
+        notice: 'সবাইকে কোচিংয়ে স্বাগতম! নিয়মিত ক্লাসে উপস্থিত থাকুন।',
+        students: [],
+        teachers: window.TEACHERS || []
+      });
+      location.reload();
     } catch (e) {
-      console.error('Data load error:', e);
+      sayErr('সমস্যা হয়েছে: ' + e.message);
     }
-  } else {
-    authBox.style.display = 'flex';
-    appMain.style.display = 'none';
-    appNav.style.display = 'none';
-  }
-});
+  };
+
+  document.getElementById('btn-rs').onclick = () => {
+    if (!v('em')) return sayErr('আগে ইমেইল লিখুন');
+    sendPasswordResetEmail(auth, v('em')).then(() => sayErr('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে'), e => sayErr('সমস্যা: ' + e.message));
+  };
+
+  document.getElementById('btn-logout').onclick = () => signOut(auth);
+
+  window.syncToCloud = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    try {
+      await setDoc(doc(db, 'coachings', user.uid), {
+        coachingName: user.displayName || 'ব্যাচবন্ধু',
+        notice: window.NOTICE || '',
+        students: window.S || [],
+        teachers: window.TEACHERS || []
+      }, { merge: true });
+    } catch (e) {
+      console.error('Cloud save error:', e);
+    }
+  };
+
+  onAuthStateChanged(auth, async (u) => {
+    const authBox = document.getElementById('auth-box');
+    const appMain = document.getElementById('app-main');
+    const appNav = document.getElementById('nav');
+
+    if (u) {
+      authBox.style.display = 'none';
+      appMain.style.display = 'block';
+      appNav.style.display = 'flex';
+      if (u.displayName) {
+        document.getElementById('coaching-title').textContent = u.displayName;
+      }
+      try {
+        const snap = await getDoc(doc(db, 'coachings', u.uid));
+        if (snap.exists()) {
+          const data = snap.data();
+          window.S = data.students || [];
+          if (data.teachers) window.TEACHERS = data.teachers;
+          if (data.notice) window.NOTICE = data.notice;
+        } else {
+          window.S = [];
+          await window.syncToCloud();
+        }
+        window.draw(); window.att(); window.pub(); window.list2();
+      } catch (e) {
+        console.error('Data load error:', e);
+      }
+    } else {
+      authBox.style.display = 'flex';
+      appMain.style.display = 'none';
+      appNav.style.display = 'none';
+    }
+  });
+} catch (err) {
+  sayErr('সংযোগ সমস্যা: ' + err.message);
+}
 </script>
 </body>
 </html>
