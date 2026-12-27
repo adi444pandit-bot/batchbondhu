@@ -474,7 +474,38 @@ ls.onclick = function(e){
 };
 window.draw(); window.pub(); window.att(); window.list2();
 </script>
+<script>
+(function(){
+  var batch='', q=document.createElement('input'), bar=document.createElement('div'), none=document.createElement('p');
+  q.placeholder='🔍 নাম, ব্যাচ বা নম্বর দিয়ে খুঁজুন';
+  bar.className='chips';
+  none.textContent='কাউকে পাওয়া যায়নি';
+  $('list').before(q, bar, none);
 
+  function filter(){
+    var names=window.S.map(function(s){ return String(s.cls).trim(); });
+    var all=names.filter(function(c,i){ return names.indexOf(c)===i; }).sort();
+    if(all.indexOf(batch)<0) batch='';
+    bar.innerHTML=[''].concat(all).map(function(c){
+      return '<button type="button" data-b="'+esc(c)+'" class="'+(c===batch?'on':'')+'">'+(c?esc(c):'সব ব্যাচ')+'</button>';
+    }).join('');
+    var text=q.value.trim().toLowerCase(), shown=0;
+    document.querySelectorAll('#list details').forEach(function(d){
+      var s=window.S[+d.dataset.i];
+      var ok=(!batch || String(s.cls).trim()===batch) && (s.name+' '+s.cls+' '+s.phone).toLowerCase().indexOf(text)>-1;
+      d.style.display=ok?'':'none';
+      if(ok) shown++;
+    });
+    none.style.display=(window.S.length && !shown)?'':'none';
+  }
+
+  var old=window.draw;
+  window.draw=function(open){ old(open); filter(); };
+  q.oninput=filter;
+  bar.onclick=function(e){ var b=e.target.dataset.b; if(b!==undefined){ batch=b; filter(); } };
+  filter();
+})();
+</script>
 <!-- Firebase লগইন ও ক্লাউড ডাটাবেস -->
 <script type="module">
 const el = id => document.getElementById(id);
