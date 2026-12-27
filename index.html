@@ -580,6 +580,33 @@ window.draw(); window.pub(); window.att(); window.list2();
   });
   window.draw();
 })();
+</script><script>
+(function(){
+  var box=document.createElement('details');
+  box.innerHTML='<summary>⚙️ অ্যাকাউন্ট</summary><p><a href="privacy.html" style="color:var(--primary)">Privacy Policy</a></p><p>অ্যাকাউন্ট মুছলে সব ডেটা চিরতরে মুছে যাবে।</p><input type="password" placeholder="আপনার পাসওয়ার্ড"><button type="button" class="del">অ্যাকাউন্ট মুছুন</button><p></p>';
+  document.querySelector('[data-p="home"]').appendChild(box);
+  var pw=box.querySelector('input'), btn=box.querySelector('button'), out=box.lastChild;
+
+  btn.onclick=async function(){
+    if(!pw.value) return out.textContent='পাসওয়ার্ড দিন';
+    if(!btn.dataset.sure){ btn.dataset.sure=1; btn.textContent='নিশ্চিত? আবার চাপুন'; return; }
+    btn.disabled=true; out.textContent='মোছা হচ্ছে...';
+    try{
+      var CDN='https://'+['www','gstatic','com'].join('.')+'/firebasejs/10.12.2/';
+      var A=await import(CDN+'firebase-auth.js'), F=await import(CDN+'firebase-firestore.js');
+      var user=A.getAuth().currentUser;
+      await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, pw.value));
+      window.syncToCloud=function(){};
+      await F.deleteDoc(F.doc(F.getFirestore(),'coachings',user.uid));
+      await A.deleteUser(user);
+      alert('অ্যাকাউন্ট মুছে ফেলা হয়েছে');
+      location.reload();
+    }catch(e){
+      alert('মোছা যায়নি: '+e.message);
+      location.reload();
+    }
+  };
+})();
 </script>
 <script type="module">
 const el = id => document.getElementById(id);
