@@ -486,9 +486,10 @@ try {
   const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(CDN + 'firebase-auth.js');
   const { getFirestore, doc, getDoc, setDoc } = await import(CDN + 'firebase-firestore.js');
 authDomain: ['batchbondhu', 'firebaseapp', 'com'].join('.'),
-  
-    apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
-    authDomain: "firebaseapp.com",
+const firebaseConfig = {
+  apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
+  authDomain: "firebaseapp.com",
+
     projectId: "batchbondhu",
     storageBucket: "batchbondhu.firebasestorage.app",
     messagingSenderId: "1092897005335",
