@@ -477,14 +477,15 @@ window.draw(); window.pub(); window.att(); window.list2();
 
 <!-- Firebase লগইন ও ক্লাউড ডাটাবেস -->
 <script type="module">
-const sayErr = t => document.getElementById('auth-err').textContent = t;
-const v = id => document.getElementById(id).value.trim();
-
+const el = id => document.getElementById(id);
+const v = id => el(id).value.trim();
+const sayErr = t => el('auth-err').textContent = t;
 const CDN = 'https://' + ['www', 'gstatic', 'com'].join('.') + '/firebasejs/10.12.2/';
+const WELCOME = 'সবাইকে কোচিংয়ে স্বাগতম! নিয়মিত ক্লাসে উপস্থিত থাকুন।';
 
 try {
   const { initializeApp } = await import(CDN + 'firebase-app.js');
-  const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(CDN + 'firebase-auth.js');
+  const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, sendEmailVerification, signOut } = await import(CDN + 'firebase-auth.js');
   const { getFirestore, doc, getDoc, setDoc } = await import(CDN + 'firebase-firestore.js');
 
   const firebaseConfig = {
@@ -500,73 +501,116 @@ try {
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
+  auth.languageCode = 'bn';
+  let ready = false; // ডেটা লোড না হলে সেভ হবে না
 
-  document.getElementById('btn-in').onclick = () => {
-    if (!v('em') || !v('pw')) return sayErr('ইমেইল এবং পাসওয়ার্ড দিন');
-    sayErr('লগইন হচ্ছে...');
-    signInWithEmailAndPassword(auth, v('em'), v('pw')).catch(e => sayErr('লগইন হয়নি: ' + e.message));
+  // ভেরিফিকেশন স্ক্রিন
+  const loginCard = document.querySelector('#auth-box .auth-card');
+  const vCard = document.createElement('div');
+  vCard.className = 'auth-card';
+  vCard.style.display = 'none';
+  vCard.innerHTML = '<h2 style="margin:0;text-align:center">📧 ইমেইল ভেরিফাই করুন</h2>' +
+    '<p style="text-align:center">ইমেইলে পাঠানো লিংকে চাপ দিন, তারপর এখানে ফিরে আসুন। Spam ফোল্ডারও দেখুন।</p>' +
+    '<p id="v-mail" style="text-align:center;font-weight:700;word-break:break-all"></p>' +
+    '<button type="button" id="v-check">ভেরিফাই করেছি</button>' +
+    '<button type="button" id="v-send" style="background:#e2e8f0;color:#0f172a">আবার লিংক পাঠান</button>' +
+    '<button type="button" id="v-out" style="background:transparent;color:#475569">অন্য অ্যাকাউন্টে লগইন</button>' +
+    '<p id="v-msg" style="text-align:center;font-weight:700;color:#be123c"></p>';
+  el('auth-box').appendChild(vCard);
+  const vSay = t => el('v-msg').textContent = t;
+
+  function screen(name) { // 'login', 'verify' বা 'app'
+    el('auth-box').style.display = name === 'app' ? 'none' : 'flex';
+    loginCard.style.display = name === 'login' ? 'block' : 'none';
+    vCard.style.display = name === 'verify' ? 'block' : 'none';
+    el('app-main').style.display = name === 'app' ? 'block' : 'none';
+    el('nav').style.display = name === 'app' ? 'flex' : 'none';
+  }
+
+  const logout = () => signOut(auth).then(() => location.reload());
+  el('btn-logout').onclick = logout;
+  el('v-out').onclick = logout;
+
+  el('v-check').onclick = async () => {
+    try {
+      await auth.currentUser.reload();
+      if (!auth.currentUser.emailVerified) return vSay('এখনো ভেরিফাই হয়নি। ইমেইলের লিংকে চাপ দিন।');
+      await auth.currentUser.getIdToken(true);
+      location.reload();
+    } catch (e) { vSay('সমস্যা: ' + e.message); }
   };
 
-  document.getElementById('btn-up').onclick = async () => {
+  el('v-send').onclick = () => sendEmailVerification(auth.currentUser).then(
+    () => vSay('লিংক পাঠানো হয়েছে ✅'),
+    e => vSay(e.code === 'auth/too-many-requests' ? 'একটু পরে আবার চেষ্টা করুন' : 'সমস্যা: ' + e.message));
+
+  el('btn-in').onclick = () => {
+    if (!v('em') || !v('pw')) return sayErr('ইমেইল এবং পাসওয়ার্ড দিন');
+    sayErr('লগইন হচ্ছে...');
+    signInWithEmailAndPassword(auth, v('em'), v('pw')).catch(e => sayErr('লগইন হয়নি: ' + e.message));
+  };
+
+  el('btn-up').onclick = async () => {
     if (!v('cn') || !v('em') || v('pw').length < 8) return sayErr('কোচিংয়ের নাম, ইমেইল এবং কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন');
     sayErr('নতুন অ্যাকাউন্ট তৈরি হচ্ছে...');
     try {
+      const name = v('cn');
       const c = await createUserWithEmailAndPassword(auth, v('em'), v('pw'));
-      await updateProfile(c.user, { displayName: v('cn') });
-      await setDoc(doc(db, 'coachings', c.user.uid), {
-        coachingName: v('cn'),
-        notice: 'সবাইকে কোচিংয়ে স্বাগতম! নিয়মিত ক্লাসে উপস্থিত থাকুন।',
-        students: [],
-        teachers: window.TEACHERS || []
-      });
-      location.reload();
+      await updateProfile(c.user, { displayName: name });
+      await sendEmailVerification(c.user);
+      vSay('লিংক পাঠানো হয়েছে ✅');
     } catch (e) {
-      sayErr('সমস্যা হয়েছে: ' + e.message);
+      sayErr('সমস্যা হয়েছে: ' + e.message);
+      vSay('সমস্যা হয়েছে, "আবার লিংক পাঠান" চাপুন');
     }
   };
 
-  document.getElementById('btn-rs').onclick = () => {
+  el('btn-rs').onclick = () => {
     if (!v('em')) return sayErr('আগে ইমেইল লিখুন');
-    sendPasswordResetEmail(auth, v('em')).then(() => sayErr('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে'), e => sayErr('সমস্যা: ' + e.message));
+    sendPasswordResetEmail(auth, v('em')).then(() => sayErr('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে'), e => sayErr('সমস্যা: ' + e.message));
   };
-
-  document.getElementById('btn-logout').onclick = () => signOut(auth);
 
   window.syncToCloud = async () => {
     const user = auth.currentUser;
-    if (!user) return;
+    if (!user || !ready) return;
     try {
       await setDoc(doc(db, 'coachings', user.uid), {
-        coachingName: document.getElementById('coaching-title').textContent,
+        coachingName: el('coaching-title').textContent,
         notice: window.NOTICE || '',
         students: window.S || [],
         teachers: window.TEACHERS || []
       }, { merge: true });
-    } catch (e) {
-      say('সেভ হতে সমস্যা হয়েছে');
-    }
+    } catch (e) { say('সেভ হতে সমস্যা হয়েছে'); }
   };
 
   onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      document.getElementById('auth-box').style.display = 'none';
-      document.getElementById('app-main').style.display = 'block';
-      document.getElementById('nav').style.display = 'flex';
-      const snap = await getDoc(doc(db, 'coachings', user.uid));
-      if (snap.exists()) {
-        const data = snap.data();
-        document.getElementById('coaching-title').textContent = data.coachingName || user.displayName || 'ব্যাচবন্ধু';
-        window.NOTICE = data.notice || '';
-        window.S = data.students || [];
-        if (data.teachers && data.teachers.length) window.TEACHERS = data.teachers;
-      } else {
-        document.getElementById('coaching-title').textContent = user.displayName || 'ব্যাচবন্ধু';
+    if (!user) { ready = false; return screen('login'); }
+    try {
+      if (!user.emailVerified) await user.reload();
+      if (!user.emailVerified) {
+        el('v-mail').textContent = user.email;
+        return screen('verify');
       }
+      const token = await user.getIdTokenResult();
+      if (!token.claims.email_verified) await user.getIdToken(true);
+
+      const ref = doc(db, 'coachings', user.uid);
+      const snap = await getDoc(ref);
+      let data = snap.data();
+      if (!snap.exists()) {
+        data = { coachingName: user.displayName || 'ব্যাচবন্ধু', notice: WELCOME, students: [], teachers: window.TEACHERS || [] };
+        await setDoc(ref, data);
+      }
+      el('coaching-title').textContent = data.coachingName || 'ব্যাচবন্ধু';
+      window.NOTICE = data.notice || '';
+      window.S = data.students || [];
+      if (data.teachers && data.teachers.length) window.TEACHERS = data.teachers;
+      ready = true;
+      screen('app');
       window.draw(); window.pub(); window.att(); window.list2();
-    } else {
-      document.getElementById('auth-box').style.display = 'flex';
-      document.getElementById('app-main').style.display = 'none';
-      document.getElementById('nav').style.display = 'none';
+    } catch (e) {
+      screen('login');
+      sayErr('ডেটা লোড হয়নি, পেজ রিফ্রেশ করুন: ' + e.message);
     }
   });
 } catch (err) {
@@ -575,3 +619,4 @@ try {
 </script>
 </body>
 </html>
+    
