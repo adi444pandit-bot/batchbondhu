@@ -2,14 +2,13 @@ import { initializeApp } from 'https://gstatic.com';
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } from 'https://gstatic.com';
 import { getFirestore, doc, getDoc, setDoc } from 'https://gstatic.com';
 
-// আপনার Firebase Console থেকে পাওয়া আসল Config কোডটি এখানে বসান
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
+  apiKey: "AIzaSyD45kidWKGzaJWKYDNaz4",
   authDomain: "firebaseapp.com",
   projectId: "batchbondhu",
   storageBucket: "batchbondhu.firebasestorage.app",
   messagingSenderId: "1092897005335",
-  appId: "YOUR_APP_ID"
+  appId: "1:1092897005335:web:d790fa5277c7e2a9dae152"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -46,7 +45,7 @@ const sayErr = t => box.querySelector('#er').textContent = t;
 
 box.querySelector('#in').onclick = () => {
   sayErr('লগইন হচ্ছে...');
-  signInWithEmailAndPassword(auth, v('em'), v('pw')).catch(e => sayErr('ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!'));
+  signInWithEmailAndPassword(auth, v('em'), v('pw')).catch(() => sayErr('ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!'));
 };
 
 box.querySelector('#up').onclick = async () => {
@@ -73,7 +72,6 @@ box.querySelector('#rs').onclick = () => {
 
 out.onclick = () => signOut(auth);
 
-// ক্লাউডে আলাদাভাবে ডেটা সেভ করার ফাংশন
 window.syncToCloud = async () => {
   const user = auth.currentUser;
   if (!user) return;
@@ -88,7 +86,6 @@ window.syncToCloud = async () => {
   }
 };
 
-// লগইন করার পর ওই কোচিংয়ের নিজস্ব ডেটা লোড করা
 onAuthStateChanged(auth, async (u) => {
   box.style.display = u ? 'none' : 'flex';
   out.style.display = u ? 'block' : 'none';
