@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ব্যাচবন্ধু</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{
@@ -479,17 +481,15 @@ const sayErr = t => document.getElementById('auth-err').textContent = t;
 const v = id => document.getElementById(id).value.trim();
 
 const CDN = 'https://' + ['www', 'gstatic', 'com'].join('.') + '/firebasejs/10.12.2/';
-  
 
 try {
   const { initializeApp } = await import(CDN + 'firebase-app.js');
   const { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } = await import(CDN + 'firebase-auth.js');
   const { getFirestore, doc, getDoc, setDoc } = await import(CDN + 'firebase-firestore.js');
-authDomain: ['batchbondhu', 'firebaseapp', 'com'].join('.'),
-const firebaseConfig = {
-  apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
-  authDomain: "firebaseapp.com",
 
+  const firebaseConfig = {
+    apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
+    authDomain: ['batchbondhu', 'firebaseapp', 'com'].join('.'),
     projectId: "batchbondhu",
     storageBucket: "batchbondhu.firebasestorage.app",
     messagingSenderId: "1092897005335",
@@ -537,47 +537,36 @@ const firebaseConfig = {
     if (!user) return;
     try {
       await setDoc(doc(db, 'coachings', user.uid), {
-        coachingName: user.displayName || 'ব্যাচবন্ধু',
+        coachingName: document.getElementById('coaching-title').textContent,
         notice: window.NOTICE || '',
         students: window.S || [],
         teachers: window.TEACHERS || []
       }, { merge: true });
     } catch (e) {
-      console.error('Cloud save error:', e);
+      say('সেভ হতে সমস্যা হয়েছে');
     }
   };
 
-  onAuthStateChanged(auth, async (u) => {
-    const authBox = document.getElementById('auth-box');
-    const appMain = document.getElementById('app-main');
-    const appNav = document.getElementById('nav');
-
-    if (u) {
-      authBox.style.display = 'none';
-      appMain.style.display = 'block';
-      appNav.style.display = 'flex';
-      if (u.displayName) {
-        document.getElementById('coaching-title').textContent = u.displayName;
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      document.getElementById('auth-box').style.display = 'none';
+      document.getElementById('app-main').style.display = 'block';
+      document.getElementById('nav').style.display = 'flex';
+      const snap = await getDoc(doc(db, 'coachings', user.uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        document.getElementById('coaching-title').textContent = data.coachingName || user.displayName || 'ব্যাচবন্ধু';
+        window.NOTICE = data.notice || '';
+        window.S = data.students || [];
+        if (data.teachers && data.teachers.length) window.TEACHERS = data.teachers;
+      } else {
+        document.getElementById('coaching-title').textContent = user.displayName || 'ব্যাচবন্ধু';
       }
-      try {
-        const snap = await getDoc(doc(db, 'coachings', u.uid));
-        if (snap.exists()) {
-          const data = snap.data();
-          window.S = data.students || [];
-          if (data.teachers) window.TEACHERS = data.teachers;
-          if (data.notice) window.NOTICE = data.notice;
-        } else {
-          window.S = [];
-          await window.syncToCloud();
-        }
-        window.draw(); window.att(); window.pub(); window.list2();
-      } catch (e) {
-        console.error('Data load error:', e);
-      }
+      window.draw(); window.pub(); window.att(); window.list2();
     } else {
-      authBox.style.display = 'flex';
-      appMain.style.display = 'none';
-      appNav.style.display = 'none';
+      document.getElementById('auth-box').style.display = 'flex';
+      document.getElementById('app-main').style.display = 'none';
+      document.getElementById('nav').style.display = 'none';
     }
   });
 } catch (err) {
