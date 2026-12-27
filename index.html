@@ -224,12 +224,10 @@ body.adm [data-p].on[data-adm]{display:block!important}
 <nav id="nav"><button data-t="home" class="on">🏠<br>হোম</button><button data-t="att" data-adm>✅<br>হাজিরা</button><button data-t="stu" data-adm>👨‍🎓<br>শিক্ষার্থী</button><button data-t="rou">📅<br>রুটিন</button><button data-t="sir">👨‍🏫<br>স্যার</button></nav>
 <script src="data.js"></script>
 <script>
-var S,db=null;
+var S=[],db=null;
 var WA_BASE='https://wa.me';
 function say(t){document.getElementById('msg').textContent=t}
-try{S=JSON.parse(localStorage.getItem('khata'))}catch(e){}
-if(!S)S=[{id:'a',name:'রাফি (স্যাম্পল)',cls:'SSC',phone:'01700000000',fee:1200,billed:2400,paid:1200,marks:[['গণিত',38,50]]},{id:'b',name:'নুসরাত (স্যাম্পল)',cls:'HSC',phone:'01700000000',fee:1500,billed:1500,paid:1500,marks:[['ইংরেজি',45,50]]}];
-function save(){try{localStorage.setItem('khata',JSON.stringify(S))}catch(e){say('সেভ হয়নি')}}
+function save(){if(window.syncToCloud)window.syncToCloud()}
 function num(p){return String(p||'').replace(/\D/g,'')}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function msg(s){
@@ -263,19 +261,19 @@ document.getElementById('total').textContent='৳'+total;
 document.getElementById('add').onsubmit=function(e){
 e.preventDefault();var d=new FormData(e.target),f=+d.get('fee');
 var st={id:'s'+Date.now(),name:d.get('name'),cls:d.get('cls'),phone:d.get('phone'),fee:f,billed:f,paid:0,marks:[],att:{}};S.push(st);
-e.target.reset();e.target.parentNode.open=false;save(st);draw();
+e.target.reset();e.target.parentNode.open=false;save();draw();
 };
 var list=document.getElementById('list');
 list.addEventListener('submit',function(e){
 e.preventDefault();var i=+e.target.closest('details').dataset.i,d=new FormData(e.target);
 if(e.target.dataset.a==='pay')S[i].paid+=+d.get('v');
 else{if(+d.get('got')>+d.get('of')){e.target.got.setCustomValidity('পূর্ণমানের বেশি হতে পারে না');e.target.got.reportValidity();e.target.got.setCustomValidity('');return}S[i].marks.push([d.get('sub'),+d.get('got'),+d.get('of')])}
-save(S[i]);draw(i);
+save();draw(i);
 });
 list.addEventListener('click',function(e){
 var b=e.target.closest('button[data-a]');if(!b)return;
 var i=+b.closest('details').dataset.i;
-if(b.dataset.a==='bill'){S[i].billed+=S[i].fee;save(S[i]);draw(i)}
+if(b.dataset.a==='bill'){S[i].billed+=S[i].fee;save();draw(i)}
 else if(b.dataset.a==='del'){if(b.dataset.sure){S.splice(i,1);save();draw()}else{b.dataset.sure=1;b.textContent='নিশ্চিত? আবার চাপুন'}}
 });
 draw();
@@ -298,7 +296,7 @@ function att(){var d=$('date').value;$('att').innerHTML=S.map(function(s,i){var 
 var attWa=WA_BASE+num(s.phone)+'?text='+encodeURIComponent('আসসালামু আলাইকুম, '+s.name+' '+d+' তারিখে কোচিংয়ে অনুপস্থিত ছিল। — ব্যাচবন্ধু');
 return'<div class="card" data-i="'+i+'"><b>'+esc(s.name)+'</b> · <small>'+esc(s.cls)+'</small><div class="pa"><button data-v="1" class="'+(v===1?'y':'')+'">উপস্থিত</button><button data-v="0" class="'+(v===0?'n':'')+'">অনুপস্থিত</button></div>'+(v===0?'<a class="wa" target="_blank" rel="noopener" href="'+attWa+'">💬 গার্জেনকে জানান</a>':'')+'</div>'}).join('')||'আগে শিক্ষার্থী যোগ করুন'}
 $('date').onchange=att;
-$('att').onclick=function(e){var v=e.target.dataset.v;if(v===undefined)return;var s=S[+e.target.closest('.card').dataset.i];s.att=Object.assign({},s.att);s.att[$('date').value]=+v;save(s);att()};
+$('att').onclick=function(e){var v=e.target.dataset.v;if(v===undefined)return;var s=S[+e.target.closest('.card').dataset.i];s.att=Object.assign({},s.att);s.att[$('date').value]=+v;save();att()};
 pub();att();
 $('days').onclick=function(e){var v=e.target.dataset.v;if(v!==undefined){day=+v;routine()}};
 $('groups').onclick=function(e){var v=e.target.dataset.v;if(v){grp=v;sirs()}};
@@ -310,13 +308,12 @@ document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('
 if(b.dataset.t==='att')att();
 scrollTo(0,0);
 };
-try{var sv=JSON.parse(localStorage.getItem('sirs'));if(sv)window.TEACHERS=sv}catch(e){}
 var box=document.createElement('details');
 box.innerHTML='<summary>➕ স্যার যোগ / মুছুন</summary><form><select name="g"><option value="সবার">আবশ্যিক</option><option>বিজ্ঞান</option><option>মানবিক</option><option>ব্যবসায় শিক্ষা</option></select><input name="s" placeholder="বিষয়" required><input name="n" placeholder="স্যারের নাম" required><input name="p" type="tel" placeholder="ফোন (01...)" pattern="01[0-9]{9}" required><input name="t" placeholder="ক্লাসের সময়" required><p style="margin:10px 0"></p><button>যোগ করুন</button></form><div></div>';
 $('sirs').before(box);
 var f=box.querySelector('form'),ls=box.lastChild;
 f.querySelector('p').innerHTML=DN.map(function(d,i){return'<label style="margin-right:8px"><input type="checkbox" style="width:auto" value="'+i+'"> '+d+'</label> '}).join('');
-function keep(){try{localStorage.setItem('sirs',JSON.stringify(window.TEACHERS))}catch(e){say('সেভ হয়নি')}pub();list2()}
+function keep(){save();pub();list2()}
 function list2(){ls.innerHTML=(window.TEACHERS||[]).map(function(t,i){return'<div class="row"><span>'+esc(t[1])+' · '+esc(t[2]||'নাম নেই')+'</span><button type="button" data-d="'+i+'" style="width:auto;margin:0;padding:6px 12px;background:var(--red-soft);color:var(--red)">মুছুন</button></div>'}).join('')}
 f.onsubmit=function(e){e.preventDefault();var d=new FormData(f),s=d.get('s').trim();
 var row=[d.get('g'),s,d.get('n').trim(),d.get('p'),[].map.call(f.querySelectorAll(':checked[type=checkbox]'),function(c){return+c.value}),d.get('t')];
