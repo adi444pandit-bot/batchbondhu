@@ -11,7 +11,29 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1628;--card:#18213a;--ink:#e8eefc;--blue:#3b73cf;--red:#ff8a7d;--green:#5fd19b;--line:#31406a}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0f1628;--card:#18213a;--ink:#e8eefc;--blue:#3b73cf;--red:#ff8a7d;--green:#5fd19b;--line:#31406a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri',sans-serif}
+body<!-- লগইন ও রেজিস্ট্রেশন স্ক্রিন -->
+<div id="auth-screen" style="max-width: 400px; margin: 50px auto; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); background: #fff; font-family: sans-serif;">
+  <h2 style="text-align: center; color: #2e7d32;">ব্যাচবন্ধু লগইন</h2>
+  <p style="text-align: center; color: #666; font-size: 14px;">আপনার কোচিং সেন্টারের অ্যাকাউন্টে প্রবেশ করুন</p>
+  
+  <input type="text" id="coaching-name" placeholder="কোচিং সেন্টারের নাম (নতুন অ্যাকাউন্টের জন্য)" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;">
+  <input type="email" id="auth-email" placeholder="ইমেইল অ্যাড্রেস" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;">
+  <input type="password" id="auth-password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;">
+  
+  <button onclick="loginCoaching()" style="width: 100%; padding: 12px; background: #2e7d32; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; margin-top: 10px;">লগইন করুন</button>
+  <button onclick="registerCoaching()" style="width: 100%; padding: 12px; background: #6a1b9a; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; margin-top: 8px;">নতুন কোচিং রেজিস্ট্রেশন করুন</button>
+  
+  <p id="auth-error" style="color: red; font-size: 13px; text-align: center; margin-top: 10px;"></p>
+</div>
+
+<!-- আপনার মূল অ্যাপ (লগইন করার পর এটি দেখা যাবে) -->
+<div id="main-app" style="display: none;">
+  <button onclick="logoutCoaching()" style="float: right; margin: 10px; padding: 6px 12px; background: #d32f2f; color: white; border: none; border-radius: 6px; cursor: pointer;">লগআউট</button>
+  
+  <!-- এখানে আপনার আগের পুরো অ্যাপের HTML কোডটি থাকবে -->
+
+</div>
+{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri',sans-serif}
 main{max-width:520px;margin:auto;padding:16px}
 h1{margin:0;border-bottom:4px double var(--red)}
 .sum{display:flex;gap:24px;margin:12px 0}
@@ -188,6 +210,81 @@ if(i>-1)TEACHERS[i]=row;else TEACHERS.push(row);f.reset();keep()};
 ls.onclick=function(e){var i=e.target.dataset.d;if(i===undefined)return;
 if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='নিশ্চিত?';return}TEACHERS.splice(+i,1);keep()};
 pub();list2();
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
+  import { getFirestore, doc, setDoc } from "https://gstatic.com";
+
+  // আপনার Firebase Console থেকে পাওয়া Config কোডটি এখানে বসান
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // নতুন কোচিং রেজিস্ট্রেশন
+  window.registerCoaching = async () => {
+    const name = document.getElementById('coaching-name').value;
+    const email = document.getElementById('auth-email').value;
+    const password = document.getElementById('auth-password').value;
+    const errorMsg = document.getElementById('auth-error');
+
+    if (!name || !email || !password) {
+      errorMsg.innerText = "সবগুলো ঘর পূরণ করুন!";
+      return;
+    }
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      // ডাটাবেসে কোচিং সেন্টারের আলাদা প্রোফাইল তৈরি
+      await setDoc(doc(db, "coachings", user.uid), {
+        coachingName: name,
+        email: email,
+        createdAt: new Date()
+      });
+    } catch (error) {
+      errorMsg.innerText = "সমস্যা হয়েছে: " + error.message;
+    }
+  };
+
+  // লগইন ফাংশন
+  window.loginCoaching = async () => {
+    const email = document.getElementById('auth-email').value;
+    const password = document.getElementById('auth-password').value;
+    const errorMsg = document.getElementById('auth-error');
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      errorMsg.innerText = "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!";
+    }
+  };
+
+  // লগআউট ফাংশন
+  window.logoutCoaching = () => {
+    signOut(auth);
+  };
+
+  // লগইন অবস্থা চেক করা
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('main-app').style.display = 'block';
+      window.currentCoachingId = user.uid; // এই আইডি দিয়েই প্রতিটি কোচিংয়ের আলাদা ডেটা সেভ হবে
+    } else {
+      document.getElementById('auth-screen').style.display = 'block';
+      document.getElementById('main-app').style.display = 'none';
+    }
+  });
 </script>
+
 </b<script type="module" src="auth.js"></script>ody>
 </html>
