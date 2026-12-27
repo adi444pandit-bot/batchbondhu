@@ -1,12 +1,15 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
-// নিচের '...' গুলো মুছে আপনার Firebase Console থেকে পাওয়া আসল কোডগুলো বসান
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyD45kidWKGzadRK5mn4VmihDdthbftO8DQ",
+  authDomain: "batchbondhu.firebaseapp.com",
+  projectId: "batchbondhu",
+  storageBucket: "batchbondhu.firebasestorage.app",
+  messagingSenderId: "1092897005335",
+  appId: "1:1092897005335:web:d790fa5277c7e2a9dae152",
+  measurementId: "G-FGS75LMZHE"
 };
 
 const app = initializeApp(firebaseConfig);
