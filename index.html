@@ -506,7 +506,81 @@ window.draw(); window.pub(); window.att(); window.list2();
   filter();
 })();
 </script>
-<!-- Firebase লগইন ও ক্লাউড ডাটাবেস -->
+<!<script>
+(function(){
+  var list=$('list');
+
+  // বেতন জমার তারিখ ও পরিমাণ রাখা
+  list.addEventListener('submit',function(e){
+    if(e.target.dataset.a!=='pay') return;
+    var s=window.S[+e.target.closest('details').dataset.i];
+    s.pays=(s.pays||[]).concat({id:Date.now(), a:+e.target.v.value});
+  },true);
+
+  var old=window.draw;
+  window.draw=function(open){
+    old(open);
+    list.querySelectorAll('details').forEach(function(d){
+      var b=document.createElement('button');
+      b.type='button'; b.dataset.r=d.dataset.i;
+      b.textContent='🧾 শেষ জমার রসিদ';
+      d.querySelector('.wa').before(b);
+    });
+  };
+
+  function receipt(s){
+    var p=(s.pays||[]).slice(-1)[0];
+    if(!p) return alert('আগে "জমা লিখুন" দিয়ে একটি বেতন জমা করুন');
+    var c=document.createElement('canvas'), x=c.getContext('2d');
+    c.width=720; c.height=900;
+    x.fillStyle='#fff'; x.fillRect(0,0,720,900);
+    x.fillStyle='#3730a3'; x.fillRect(0,0,720,170);
+    x.textAlign='center'; x.fillStyle='#fff';
+    x.font='bold 42px sans-serif'; x.fillText($('coaching-title').textContent,360,80,660);
+    x.font='28px sans-serif'; x.fillText('বেতনের রসিদ',360,132);
+    var due=s.billed-s.paid;
+    var rows=[
+      ['রসিদ নং','R-'+String(p.id).slice(-8)],
+      ['তারিখ',new Date(p.id).toLocaleDateString('bn-BD')],
+      ['শিক্ষার্থী',s.name],
+      ['ব্যাচ',s.cls],
+      ['এবার জমা','৳'+p.a],
+      ['মোট জমা','৳'+s.paid],
+      [due<0?'অগ্রিম':'বকেয়া','৳'+Math.abs(due)]
+    ];
+    rows.forEach(function(r,i){
+      var y=250+i*75;
+      x.fillStyle='#475569'; x.textAlign='left'; x.font='28px sans-serif'; x.fillText(r[0],50,y);
+      x.fillStyle='#0f172a'; x.textAlign='right'; x.font='bold 30px sans-serif'; x.fillText(r[1],670,y,440);
+      x.fillStyle='#cbd5e1'; x.fillRect(50,y+25,620,1);
+    });
+    x.textAlign='center'; x.fillStyle='#475569'; x.font='24px sans-serif';
+    x.fillText('ধন্যবাদ। ডিজিটাল রসিদ, ব্যাচবন্ধু',360,850);
+    show(c);
+  }
+
+  function show(c){
+    var box=document.createElement('div');
+    box.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.85);overflow:auto;padding:20px';
+    box.innerHTML='<div style="max-width:380px;margin:auto"><img alt="রসিদ" style="width:100%;border-radius:12px"><button type="button">📤 শেয়ার / ডাউনলোড</button><button type="button" class="del">বন্ধ করুন</button></div>';
+    box.querySelector('img').src=c.toDataURL('image/png');
+    var btn=box.querySelectorAll('button'), file;
+    c.toBlob(function(b){ file=new File([b],'receipt.png',{type:'image/png'}); });
+    btn[0].onclick=function(){
+      if(file && navigator.canShare && navigator.canShare({files:[file]})) return navigator.share({files:[file]}).catch(function(){});
+      var a=document.createElement('a'); a.href=c.toDataURL(); a.download='receipt.png'; a.click();
+    };
+    btn[1].onclick=function(){ box.remove(); };
+    document.body.appendChild(box);
+  }
+
+  list.addEventListener('click',function(e){
+    var i=e.target.dataset.r;
+    if(i!==undefined) receipt(window.S[+i]);
+  });
+  window.draw();
+})();
+</script>-- Firebase লগইন ও ক্লাউড ডাটাবেস -->
 <script type="module">
 const el = id => document.getElementById(id);
 const v = id => el(id).value.trim();
