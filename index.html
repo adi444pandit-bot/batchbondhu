@@ -806,6 +806,79 @@ function lock(user) {
   box.querySelector('#l-re').onclick = () => location.reload();
   box.querySelector('#l-out').onclick = () => A.signOut(auth).then(() => location.reload());
 }
+</script><script>
+(function(){
+  var edit = -1;
+  var el = f.elements;
+  var btn = f.querySelector('button[type="submit"]');
+  var cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.textContent = 'বাতিল';
+  cancel.className = 'del';
+  cancel.style.display = 'none';
+  f.appendChild(cancel);
+
+  function stop(){
+    edit = -1;
+    f.reset();
+    el['p'].required = true;
+    el['n'].required = true;
+    btn.textContent = 'যোগ করুন';
+    cancel.style.display = 'none';
+  }
+  cancel.onclick = stop;
+
+  var oldList = window.list2;
+  window.list2 = function(){
+    oldList();
+    ls.querySelectorAll('button[data-d]').forEach(function(del){
+      var i = +del.dataset.d, t = window.TEACHERS[i];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '✏️ বদলান';
+      b.style.cssText = 'width:auto;margin:0;padding:6px 12px';
+      del.before(b);
+      del.previousElementSibling.previousElementSibling.insertAdjacentHTML(
+        'beforeend',
+        '<br><small>' + t[4].map(function(d){ return DN[d]; }).join(', ') + ' · ' + esc(t[5]) + '</small>'
+      );
+      b.onclick = function(){
+        edit = i;
+        el['g'].value = t[0];
+        el['s'].value = t[1];
+        el['n'].value = t[2] || '';
+        el['p'].value = t[3] || '';
+        el['t'].value = t[5] || '';
+        el['p'].required = false;
+        el['n'].required = false;
+        f.querySelectorAll('input[type=checkbox]').forEach(function(c){
+          c.checked = t[4].indexOf(+c.value) > -1;
+        });
+        btn.textContent = 'পরিবর্তন সেভ করুন';
+        cancel.style.display = 'block';
+        f.scrollIntoView({behavior:'smooth'});
+      };
+    });
+  };
+
+  var oldSubmit = f.onsubmit;
+  f.onsubmit = function(e){
+    if (edit < 0) return oldSubmit(e);
+    e.preventDefault();
+    var days = [].map.call(f.querySelectorAll('input[type=checkbox]:checked'),
+      function(c){ return +c.value; });
+    window.TEACHERS[edit] = [el['g'].value, el['s'].value.trim(),
+      el['n'].value.trim(), el['p'].value, days, el['t'].value];
+    stop();
+    keep();
+  };
+
+  ls.addEventListener('click', function(e){
+    if (e.target.dataset.d !== undefined) stop();
+  });
+
+  window.list2();
+})();
 </script>
 </body>
 </html>
