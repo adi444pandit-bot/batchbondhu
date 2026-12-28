@@ -754,6 +754,58 @@ try {
 } catch (err) {
   sayErr('সংযোগ সমস্যা: ' + err.message);
 }
+</script><script type="module">
+const BKASH = '01XXXXXXXXX';      // তোমার বিকাশ নম্বর
+const WHATSAPP = '8801XXXXXXXXX'; // তোমার WhatsApp নম্বর
+const PRICE = 300;                // মাসিক ফি
+
+const CDN = 'https://' + ['www','gstatic','com'].join('.') + '/firebasejs/10.12.2/';
+while (!window.syncToCloud) await new Promise(r => setTimeout(r, 200));
+const A = await import(CDN + 'firebase-auth.js');
+const F = await import(CDN + 'firebase-firestore.js');
+const auth = A.getAuth(), db = F.getFirestore();
+
+A.onAuthStateChanged(auth, async user => {
+  if (!user || !user.emailVerified) return;
+  try {
+    const t = await user.getIdTokenResult();
+    if (!t.claims.email_verified) await user.getIdToken(true);
+    const ref = F.doc(db, 'subs', user.uid);
+    let snap = await F.getDoc(ref);
+    if (!snap.exists()) {
+      await F.setDoc(ref, { start: F.serverTimestamp() });
+      snap = await F.getDoc(ref);
+    }
+    const s = snap.data();
+    const end = Math.max(s.start.toMillis() + 30 * 864e5,
+                         s.paidUntil ? s.paidUntil.toMillis() : 0);
+    const left = Math.ceil((end - Date.now()) / 864e5);
+    if (left > 0) {
+      const p = document.createElement('p');
+      p.textContent = '⏳ মেয়াদ বাকি: ' + left.toLocaleString('bn-BD') + ' দিন';
+      document.querySelector('header p').after(p);
+    } else lock(user);
+  } catch (e) {
+    say('মেয়াদ যাচাই করা যায়নি: ' + e.message);
+  }
+});
+
+function lock(user) {
+  window.syncToCloud = async () => {};
+  const text = encodeURIComponent('ব্যাচবন্ধুর ফি পাঠিয়েছি। ইমেইল: ' + user.email + ' , TrxID: ');
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:8000;background:var(--bg);overflow:auto;padding:24px;text-align:center';
+  box.innerHTML = '<div class="card" style="max-width:380px;margin:40px auto">' +
+    '<h3 style="justify-content:center">🔒 মেয়াদ শেষ</h3>' +
+    '<p>মাসিক ফি ৳' + PRICE + '<br>বিকাশ (Send Money): <b>' + BKASH + '</b></p>' +
+    '<p>টাকা পাঠিয়ে TrxID আমাদের জানান।</p>' +
+    '<a class="wa" href="https://wa.me/' + WHATSAPP + '?text=' + text + '">💬 WhatsApp করুন</a>' +
+    '<button type="button" id="l-re">টাকা দিয়েছি, আবার দেখুন</button>' +
+    '<button type="button" id="l-out" class="del">লগআউট</button></div>';
+  document.body.appendChild(box);
+  box.querySelector('#l-re').onclick = () => location.reload();
+  box.querySelector('#l-out').onclick = () => A.signOut(auth).then(() => location.reload());
+}
 </script>
 </body>
 </html>
